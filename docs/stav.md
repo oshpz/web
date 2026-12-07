@@ -152,7 +152,7 @@ Aktualizace zveřejněného stavu:
   - `prehledVyplneni` – list „Přehled vyplnění“: sbory bez odpovědi podle okrsků a text ke zkopírování do WhatsAppu.
   - Formulář hotový a předaný Petře ke kontrole (13. 10. 2026). Zbývá: rozeslat odkaz sborům, připomínat (`prehledVyplneni`), převzít (`pripravitKontrolu` → Schváleno → `prevzitSchvalene`), zkušební zpráva na sbory@.
 - **B9** nasazení webové aplikace – clasp propojen (účet admin@oshpz.cz), nové verze: `clasp push` + `clasp deploy -i <ID nasazení>`.
-  **Později (L1 / B9.3):** nasazení i clasp přehodit z admin@ na aplikace@oshpz.cz (aplikace pak poběží a posílat poštu pod aplikace@). Spolu s tím přesunout alias **prispevky@** z admin@ na aplikace@ a znovu spustit `nastavitSpousteni` (časovač příspěvků čte poštu účtu, pod kterým běží).
+  **Později (L1 / B9.3):** nasazení i clasp přehodit z admin@ na spojka@oshpz.cz (účet přejmenován z aplikace@ 7. 12. 2026, P8; stará adresa je alias – aplikace pak poběží a posílá poštu pod spojka@). Spolu s tím přesunout alias **prispevky@** z admin@ na spojka@ a znovu spustit `nastavitSpousteni` (časovač příspěvků čte poštu účtu, pod kterým běží).
 - **Bezpečnost** (kontrola 6. 10. 2026): opraven zápis vzorců do tabulky, limity žádostí o kód, chybové hlášky, `integrity` u CDN, `noindex`; CSP a kontrola vstupů v F3. Zbývá ověřit souhlas funkcionářů s kontakty na webu (GDPR) – v listu Členové orgánů sloupec „Kontakt na web“.
 - **Moduly aplikace jako „Ukázka“** (stav 27. 11. 2026): po přihlášení jsou napojené všechny obrazovky z `LIVE_VIEWS` (okres) a `SB_LIVE_VIEWS` (sbor) – viz CLAUDE.md. Jako ukázka zůstává jen položka **Výsledky** v portálu sboru (výsledky jsou v detailu soutěže a na webu) a celý prototyp bez přihlášení („Vyzkoušet ukázku“, jen v TESTu).
 
@@ -174,7 +174,7 @@ Aktualizace zveřejněného stavu:
 - **B19b Příprava zápisů VV** (rozšíření B19, teď se nedělá): příprava zápisu ze zasedání – program, pozvánka, prezence, průběh a usnesení po bodech, úkoly napříč jednáními, návrh zápisu do Google Dokumentu, ověřovatelé, veřejné a úplné PDF.
   - Zápisy VV dnes vznikají jako Google Dokumenty na Disku. Šablonu vzít z posledního zápisu ve složce VV.
   - Otevřené: stálí ověřovatelé, nebo volba na každém zasedání.
-- B9: nasazení a clasp z admin@ na aplikace@ (včetně aliasu prispevky@ – viz B9 výše).
+- B9: nasazení a clasp z admin@ na spojka@ (včetně aliasu prispevky@ – viz B9 výše).
 - **PDF ve vzhledu nové identity** (plán F8, čeká na identitu od grafika) – až dodá grafik logo a manuál. Sjednotit všechny výstupní PDF s identitou OSH PZ a webu:
   - PDF: výsledkové listiny, startovní pořadí a harmonogram, předávací protokol a protokol o vrácení, PDF k žádostem a přehledy.
   - Jak: společná hlavička a patička (logo, název, kontakty), písmo a barvy z identity a jednotné tabulky.

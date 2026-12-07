@@ -18,29 +18,29 @@ Kroky, které dělá Claude Code, jsou označené **(Claude)**.
 **Disk.** Ostrý provoz používá existující sdílený disk **VEŘEJNÉ** se složkou „Orgány OSH PZ“ (rozhodnuto dříve, viz `docs/nastaveni-test.md`). Disk INTERNÍ zůstává uzavřený.
 1. Otevřít drive.google.com → **Sdílené disky → VEŘEJNÉ**.
 2. Zkontrolovat strukturu jako v testu: složka **Orgány OSH PZ** a v ní podsložky **VV, OKRR, OORM, OORS, OORB, OORV, OSP**. Chybějící založit (pravé tlačítko → Nová složka). Složky *Žádosti* a *Zálohy* založí skript sám.
-3. Pravé tlačítko na disku → **Spravovat členy** → přidat **aplikace@oshpz.cz** jako **Správce obsahu**. Sborové skupiny (`sdh-…`, `okrsek-…`, `sbory@`) členy disku být nesmí.
+3. Pravé tlačítko na disku → **Spravovat členy** → přidat **spojka@oshpz.cz** jako **Správce obsahu**. Sborové skupiny (`sdh-…`, `okrsek-…`, `sbory@`) členy disku být nesmí.
 4. ID disku: otevřít disk, adresa v prohlížeči končí `…/drive/folders/<ID>` → zapsat si (`DISK_ID`).
-5. Totéž (Správce obsahu pro aplikace@) na disku **evidence majetku** a právo úprav pro aplikace@ ve třech tabulkách evidence (Číselníky, Majetek, Výpůjčky) a v tabulce **Sbory** (Skupiny OSH) – Sdílet → aplikace@ → Editor.
+5. Totéž (Správce obsahu pro spojka@) na disku **evidence majetku** a právo úprav pro spojka@ ve třech tabulkách evidence (Číselníky, Majetek, Výpůjčky) a v tabulce **Sbory** (Skupiny OSH) – Sdílet → spojka@ → Editor.
 
 **Tabulka.**
-1. Přihlásit se do Google jako **aplikace@oshpz.cz** (anonymní okno, ať se nepletou účty).
+1. Přihlásit se do Google jako **spojka@oshpz.cz** (anonymní okno, ať se nepletou účty).
 2. sheets.google.com → **Prázdná tabulka** → přejmenovat na **OSH data** (bez „TEST“).
 3. Soubor → **Přesunout** → disk **VEŘEJNÉ**, ne do Orgány OSH PZ. Lepší je samostatná složka *Aplikace*, kterou vidí jen okres.
 
 ## 2. Ostrý kalendář (L1)
 
-1. Jako aplikace@: calendar.google.com → vlevo **Další kalendáře → + → Vytvořit nový kalendář** → název **OSH Praha-západ** → Vytvořit.
+1. Jako spojka@: calendar.google.com → vlevo **Další kalendáře → + → Vytvořit nový kalendář** → název **OSH Praha-západ** → Vytvořit.
 2. Nastavení kalendáře → **Přístupová oprávnění pro události** → zaškrtnout **Zpřístupnit veřejnosti** (jen podrobnosti o událostech). Web ho může vložit nebo nabídnout k odběru.
 3. **Integrovat kalendář** → zkopírovat **ID kalendáře** (`…@group.calendar.google.com`) → zapsat si (`KALENDAR_ID`).
 4. Sdílet se **spravci@oshpz.cz** → *Provádět změny událostí*.
 
-## 3. Projekt Apps Script pod aplikace@ (L1, B9.3)
+## 3. Projekt Apps Script pod spojka@ (L1, B9.3)
 
-1. **Role pro skupiny:** v Admin konzoli (admin.google.com) jako admin@: **Účet → Role správců** → **Správce skupin** → *Přiřadit uživatele* → aplikace@oshpz.cz. Je to potřeba pro členství skupin a pro provádění změn sborů.
-2. Jako aplikace@ otevřít https://script.google.com/home/usersettings → **Google Apps Script API: Zapnuto**.
+1. **Role pro skupiny:** v Admin konzoli (admin.google.com) jako admin@: **Účet → Role správců** → **Správce skupin** → *Přiřadit uživatele* → spojka@oshpz.cz. Je to potřeba pro členství skupin a pro provádění změn sborů.
+2. Jako spojka@ otevřít https://script.google.com/home/usersettings → **Google Apps Script API: Zapnuto**.
 3. V ostré tabulce **Rozšíření → Apps Script** → přejmenovat projekt na **OSH data** → ⚙ **Nastavení projektu** → zkopírovat **ID skriptu**.
-4. **(Claude)** v `apps-script/` zkopírovat `.clasp.ostry.json.example` na `.clasp.ostry.json` a vložit ID skriptu (`deploymentId` zatím DOPLNIT); `clasp login -u aplikace` – Claude pošle odkaz, otevřít ho v prohlížeči přihlášeném jako aplikace@.
-5. **(Claude)** nahrát kód: `clasp -u aplikace -P "$PWD/.clasp.ostry.json" push -f`.
+4. **(Claude)** v `apps-script/` zkopírovat `.clasp.ostry.json.example` na `.clasp.ostry.json` a vložit ID skriptu (`deploymentId` zatím DOPLNIT); `clasp login -u spojka` – Claude pošle odkaz, otevřít ho v prohlížeči přihlášeném jako spojka@.
+5. **(Claude)** nahrát kód: `clasp -u spojka -P "$PWD/.clasp.ostry.json" push -f`.
 6. V editoru Apps Script: ⚙ **Nastavení projektu → Vlastnosti skriptu → Přidat vlastnost**:
    - `PROSTREDI` = `OSTRY` (**před** dalším krokem),
    - `TURNSTILE_SECRET` = tajný klíč z Cloudflare (stejný jako v testu),
@@ -54,7 +54,7 @@ Kroky, které dělá Claude Code, jsou označené **(Claude)**.
 
    Provozní hodnoty porovnat s testem: `OKRES_UCET`, `ODVOD_*`, `PRISPEVEK_*`.
 9. Převzít data z testu (kapitola 6).
-10. **Nasadit → Nové nasazení** → ozubené kolo → **Webová aplikace** → popis „ostrý provoz“, *Spustit jako*: **Já (aplikace@)**, *Kdo má přístup*: **Kdokoli** → Nasadit → zkopírovat **ID nasazení** (`AKfycb…`).
+10. **Nasadit → Nové nasazení** → ozubené kolo → **Webová aplikace** → popis „ostrý provoz“, *Spustit jako*: **Já (spojka@)**, *Kdo má přístup*: **Kdokoli** → Nasadit → zkopírovat **ID nasazení** (`AKfycb…`).
 11. **(Claude)** ID nasazení do `.clasp.ostry.json` (`deploymentId`) a do `prostredi/ostry.config.js` (`apiUrl`); doplnit `turnstileSitekey`, `kalendarId`, `webUrl` a `aplikaceUrl` (zatím `https://novy.oshpz.cz`). Další nasazení serveru už jen `./nasadit.sh server ostry`.
 12. V editoru vybrat funkci **nastavitSpousteni** → Spustit → povolit oprávnění.
 13. Tabulka → **OSH data → Kontrola prostředí** → projít červené řádky, opakovat, dokud nezbyde jen POZOR, kterému rozumíte. Kontrola webu projde až po kapitole 5.
@@ -62,7 +62,7 @@ Kroky, které dělá Claude Code, jsou označené **(Claude)**.
 ## 4. Alias prispevky@ (B9.3)
 
 1. admin.google.com → **Adresář → Uživatelé** → **admin@oshpz.cz** → *Informace o uživateli* → **Alternativní e-mailové adresy** → u `prispevky@oshpz.cz` odebrat → Uložit.
-2. Hned potom **aplikace@oshpz.cz** → Alternativní e-mailové adresy → **Přidat** `prispevky` → Uložit. Projeví se do několika minut, nejpozději do 24 h.
+2. Hned potom **spojka@oshpz.cz** → Alternativní e-mailové adresy → **Přidat** `prispevky` → Uložit. Projeví se do několika minut, nejpozději do 24 h.
 3. V **testovací** tabulce Nastavení vymazat `PRISPEVKY_EMAIL`. Test tak přestane číst poštu admin@, kde alias už není.
 4. V ostré tabulce **Kontrola prostředí** → řádek *Alias prispevky@* musí být OK.
 
@@ -80,7 +80,7 @@ Kroky, které dělá Claude Code, jsou označené **(Claude)**.
 10. Ostrá tabulka → **Kontrola prostředí** → teď musí projít i *Web* a *GitHub*.
 11. Otevřít https://novy.oshpz.cz:
     - **web:** bez proužku „Testovací verze“, bez ukázkových dat;
-    - **aplikace:** přihlášení kódem (přijde z aplikace@), portál sboru, správa okresu;
+    - **aplikace:** přihlášení kódem (přijde z spojka@), portál sboru, správa okresu;
     - **příspěvek e-mailem** na prispevky@.
 
 ## 6. Převzetí dat z testu (L1)

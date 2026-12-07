@@ -3,7 +3,7 @@
 Hodnoty pro konfiguraci skriptu (B2). Nejsou tajné, jen ID.
 
 domena: oshpz.cz
-ucet_aplikace: aplikace@oshpz.cz
+ucet_aplikace: spojka@oshpz.cz
 skupina_spravcu: spravci@oshpz.cz
 
 ## Disk

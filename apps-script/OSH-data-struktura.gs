@@ -270,7 +270,7 @@ const NASTAVENI = [
   ['VV_POSTA_PRIMO', 'NE', 'ANO = e-maily hlasování VV (otevření, potvrzení hlasu, připomínka, výsledek) chodí členům VV i v režimu TEST, bez [TEST] v předmětu. Pro skutečné hlasování VV na testovacím prostředí.', 'ANO'],
   ['SKOLENI_POSTA_PRIMO', 'NE', 'ANO = e-maily s výsledkem školení (absolvoval / neuspěl / nepřišel) chodí účastníkům na jejich e-mail i v režimu TEST, bez [TEST] v předmětu. Pro skutečné školení na testovacím prostředí.', 'ANO'],
   ['DOMENA', 'oshpz.cz', ''],
-  ['ODESILATEL', 'aplikace@oshpz.cz', 'Adresa, ze které odchází pošta.'],
+  ['ODESILATEL', 'spojka@oshpz.cz', 'Adresa, ze které odchází pošta.'],
   ['DISK_ID', '', 'Sdílený disk (orgány, žádosti, zálohy). ID testovacího prostředí jsou v docs/nastaveni-test.md.'],
   ['SLOZKA_ORGANY', 'Orgány OSH PZ', 'Složka s podsložkami orgánů.'],
   ['KALENDAR_ID', '', 'Google Kalendář okresu (ID kalendáře z jeho nastavení).'],
@@ -313,7 +313,7 @@ const NASTAVENI = [
   ['SKOLENI_VYMAZ_UCASTNICI_DNY', '1095', 'B18: za kolik dní po konání školení se smažou jeho účastníci (návrh 3 roky – schválí VV). Kvalifikace zůstávají.'],
   ['SKOLENI_VYMAZ_KVALIFIKACE_DNY', '1825', 'B18: za kolik dní po konci platnosti nebo ukončení se kvalifikace smaže (návrh 5 let – schválí VV). 0 = nemazat.'],
   ['PRIHLASKY_SLOZKA_ID', '', 'Složka přihlášek (Můj disk účtu aplikace). Prázdné = skript ji založí sám a ID si pamatuje ve Vlastnostech skriptu.'],
-  ['PRISPEVKY_EMAIL', 'prispevky@oshpz.cz', 'Adresa pro příspěvky e-mailem. Musí to být alias účtu, pod kterým skript běží (test admin@, ostrý aplikace@). Prázdné = vypnuto.'],
+  ['PRISPEVKY_EMAIL', 'prispevky@oshpz.cz', 'Adresa pro příspěvky e-mailem. Musí to být alias účtu, pod kterým skript běží (test admin@, ostrý spojka@). Prázdné = vypnuto.'],
   ['GITHUB_REPO', 'oshpz/web', 'Kam skript zapisuje data/web.json (token GITHUB_TOKEN ve Vlastnostech skriptu). Prázdné = vypnuto.', 'oshpz/web-ostry'],
   ['GITHUB_VETEV', 'main', 'Větev repozitáře GITHUB_REPO.']
 ];

@@ -3,5 +3,5 @@
   "rootDir": ".",
   "scriptExtensions": [".gs", ".js"],
   "deploymentId": "DOPLNIT-ID-NASAZENI",
-  "ucet": "aplikace"
+  "ucet": "spojka"
 }

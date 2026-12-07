@@ -7,7 +7,7 @@ Stejný kód běží ve dvou oddělených prostředích. Liší se jen konfigura
 | Web a aplikace | https://test.oshpz.cz | https://oshpz.cz (při souběhu se starým webem https://novy.oshpz.cz) |
 | Repozitář GitHub | `oshpz/web` – vývoj, Pages z `main` | `oshpz/web-ostry` – jen hotová sestavení, Pages z `main` |
 | Konfigurace webu | `prostredi/test.config.js` → `config.js` | `prostredi/ostry.config.js` → `config.js` v `web-ostry` |
-| Apps Script | projekt v tabulce *OSH data TEST*, účet admin@ | projekt v ostré tabulce *OSH data*, účet **aplikace@** |
+| Apps Script | projekt v tabulce *OSH data TEST*, účet admin@ | projekt v ostré tabulce *OSH data*, účet **spojka@** |
 | clasp | `apps-script/.clasp.test.json` (stejné jako `.clasp.json`) | `apps-script/.clasp.ostry.json` (vzor `.clasp.ostry.json.example`) |
 | Nastavení `REZIM` | `TEST` – e-maily jen na `spravci@` | `OSTRY` – e-maily skutečným adresátům |
 | Data | testovací tabulka, disk *OSHPZ – TEST*, kalendář *OSHPZ – TEST* | ostrá tabulka, disk VEŘEJNÉ, ostrý kalendář |
@@ -62,7 +62,7 @@ Potřebuje Node.js (stejný jako pro clasp). Spouští se v kořeni repozitáře
 ./nasadit.sh ostry                         # totéž s doménou oshpz.cz (výchozí)
 ./nasadit.sh ostry --nanecisto [složka]    # jen sestaví do složky a zkontroluje – nic necommituje (jde i s DOPLNIT)
 ./nasadit.sh server test                   # Apps Script TEST: kontrola kolizí a syntaxe .gs, clasp push, clasp deploy -i <ID>
-./nasadit.sh server ostry                  # totéž do ostrého projektu účtem aplikace@
+./nasadit.sh server ostry                  # totéž do ostrého projektu účtem spojka@
 ```
 
 Skript odmítne nasadit:
@@ -106,7 +106,7 @@ Výchozí hodnoty vloží **Založit / doplnit strukturu**, a to jen u chybějí
 | --- | --- | --- | --- |
 | `REZIM` | `TEST` | `OSTRY` | |
 | `TEST_EMAIL`, `TEST_KODY_PRIMO` | `spravci@oshpz.cz`, `ANO` | stejné | v ostrém se nepoužívají |
-| `DOMENA`, `ODESILATEL` | `oshpz.cz`, `aplikace@oshpz.cz` | stejné | |
+| `DOMENA`, `ODESILATEL` | `oshpz.cz`, `spojka@oshpz.cz` | stejné | |
 | `DISK_ID` | *OSHPZ – TEST* (docs/nastaveni-test.md) | **doplnit** – disk VEŘEJNÉ | |
 | `SLOZKA_ORGANY` | `Orgány OSH PZ` | stejné | podsložky VV, OKRR, OORM, OORS, OORB, OORV, OSP |
 | `KALENDAR_ID` | *OSHPZ – TEST* | **doplnit** | |
@@ -144,16 +144,16 @@ Tabulka → **OSH data → Kontrola prostředí**, nebo v editoru Apps Script sp
 
 ### Dva účty v clasp
 
-Test je pod admin@ (výchozí uživatel clasp), ostrý projekt od začátku pod **aplikace@**. clasp 3 umí víc pojmenovaných přihlášení:
+Test je pod admin@ (výchozí uživatel clasp), ostrý projekt od začátku pod **spojka@**. clasp 3 umí víc pojmenovaných přihlášení:
 
 ```
-clasp login -u aplikace        # v prohlížeči se přihlásit jako aplikace@oshpz.cz
+clasp login -u spojka        # v prohlížeči se přihlásit jako spojka@oshpz.cz
 clasp login                    # (výchozí) admin@ – už je
 ```
 
-Pole `"ucet"` v `.clasp.<prostředí>.json` říká, které přihlášení `nasadit.sh server` použije (`default` = admin@, `aplikace` = aplikace@). Ručně by to bylo `clasp -u aplikace -P "$PWD/.clasp.ostry.json" push`. Cesta za `-P` musí být absolutní, jinak clasp 3.4 hlásí „escapes project root“.
+Pole `"ucet"` v `.clasp.<prostředí>.json` říká, které přihlášení `nasadit.sh server` použije (`default` = admin@, `spojka` = spojka@). Ručně by to bylo `clasp -u spojka -P "$PWD/.clasp.ostry.json" push`. Cesta za `-P` musí být absolutní, jinak clasp 3.4 hlásí „escapes project root“.
 
-Účet aplikace@ musí mít zapnuté **Google Apps Script API**: https://script.google.com/home/usersettings (přihlášený jako aplikace@).
+Účet spojka@ musí mít zapnuté **Google Apps Script API**: https://script.google.com/home/usersettings (přihlášený jako spojka@).
 
 ### Skript skupin
 

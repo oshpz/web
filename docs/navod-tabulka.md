@@ -5,7 +5,7 @@
 3. Nahoře vyberte funkci **zalozitStrukturu** → **Spustit** → povolte přístup.
 4. Za chvíli je v tabulce 14 listů s hlavičkami, rozbalovacími hodnotami a formáty.
 
-5. V menu **OSH data → Založit tabulku OSH citlivé** (nebo funkce **zalozitCitlivou**). Vznikne tabulka na **vašem Můj disk** – záměrně ne na sdíleném disku, kam vidí všichni jeho členové. Sdílí se jen s `aplikace@`. Pak ji ručně nasdílejte 1–2 lidem, kteří zapisují do evidence SH ČMS – **ne celé skupině spravci@**.
+5. V menu **OSH data → Založit tabulku OSH citlivé** (nebo funkce **zalozitCitlivou**). Vznikne tabulka na **vašem Můj disk** – záměrně ne na sdíleném disku, kam vidí všichni jeho členové. Sdílí se jen s `spojka@`. Pak ji ručně nasdílejte 1–2 lidem, kteří zapisují do evidence SH ČMS – **ne celé skupině spravci@**.
 
 Skript jde spustit kdykoli znovu (menu **OSH data**). Doplní jen to, co chybí – data nemaže.
 
@@ -25,7 +25,7 @@ Skript jde spustit kdykoli znovu (menu **OSH data**). Doplní jen to, co chybí 
 ## Zásady
 - Řádek 1 (hlavičku) neměňte – aplikace hledá sloupce podle názvu. Při pokusu o úpravu se ukáže varování.
 - Sloupce **ID, Vytvořeno, Vytvořil, Upraveno, Upravil** vyplňuje aplikace.
-- Tabulku sdílejte jen se `spravci@` a `aplikace@`. Sbory a veřejnost do ní přístup nemají – vidí jen to, co jim pošle aplikace.
+- Tabulku sdílejte jen se `spravci@` a `spojka@`. Sbory a veřejnost do ní přístup nemají – vidí jen to, co jim pošle aplikace.
 
 Hotovo → označte **B1** v plánu.
 
