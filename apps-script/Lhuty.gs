@@ -8,7 +8,8 @@
  *      zapsáno po PRIHLASKY_VYMAZ_RADEK_ZAPSANO_DNY (1095) – jen když odvod není dlužný   → řádek pryč (i složka)
  *   4. přestup PRESTUPY_VYMAZ_DNY (90) po provedení, zamítnutí nebo zrušení               → řádek i sken pryč
  *   5. žádost sboru ZADOSTI_VYMAZ_DNY (1095) po akci                                       → řádek i složka příloh pryč
- * Měsíčně (archivovatZaznam → lhArchiv_): řádky archivu záznamu změn po ZAZNAM_ARCHIV_LET (5) letech v archivu.
+ * Měsíčně (archivovatZaznam → lhArchiv_): řádky archivu záznamu změn starší než ZAZNAM_ARCHIV_LET (5) let od záznamu
+ *   (usnesení: „záznam změn 5 let“ – 2 roky v tabulce, zbytek v archivu).
  *
  * Každá funkce umí běh nanečisto (nic nezmění, jen vrátí, co by udělala) – menu OSH data → Lhůty výmazu: co by se smazalo.
  * Lhůta 0 nebo nečíselná hodnota v Nastavení = pravidlo vypnuto. Do Záznamu změn jde jen ID a stav, nikdy jména.
@@ -158,18 +159,18 @@ function lhZadosti_(nanecisto, ted) {
 
 /* ---------- 6. archiv záznamu změn (měsíčně) ---------- */
 
-/** Z archivu „OSH záznam změn archiv“ smaže záznamy, které v něm leží déle než ZAZNAM_ARCHIV_LET (5) – tj. starší než 24 měsíců + 5 let. Vrací počet. */
+/** Z archivu „OSH záznam změn archiv“ smaže záznamy starší než ZAZNAM_ARCHIV_LET (5) let od data záznamu. Vrací počet. */
 function lhArchiv_(nanecisto, ted) {
   const let_ = lhDny_('ZAZNAM_ARCHIV_LET', 5); if (let_ == null) return 0;
   const it = slozkaZaloh_().getFilesByName(ARCHIV_NAZEV); if (!it.hasNext()) return 0;
   const sh = SpreadsheetApp.openById(it.next().getId()).getSheets()[0]; if (sh.getLastRow() < 2) return 0;
-  const hranice = new Date(ted || Date.now()); hranice.setMonth(hranice.getMonth() - ARCHIV_MESICU - Math.round(let_ * 12));
+  const hranice = new Date(ted || Date.now()); hranice.setMonth(hranice.getMonth() - Math.round(let_ * 12));
   const sloupcu = sh.getLastColumn(), rng = sh.getRange(2, 1, sh.getLastRow() - 1, sloupcu), v = rng.getValues();
   const zustat = v.filter(r => !(r[0] instanceof Date && r[0] < hranice)), n = v.length - zustat.length;
   if (nanecisto || !n) return n;
   rng.clearContent();
   if (zustat.length) sh.getRange(2, 1, zustat.length, sloupcu).setValues(zustat);
-  zaznamZmeny_('archivace', 'Záznam změn', '', 'smazáno', '', 'z archivu smazáno ' + n + ' záznamů starších než ' + let_ + ' let v archivu');
+  zaznamZmeny_('archivace', 'Záznam změn', '', 'smazáno', '', 'z archivu smazáno ' + n + ' záznamů starších než ' + let_ + ' let');
   return n;
 }
 
