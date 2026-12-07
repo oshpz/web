@@ -13,19 +13,34 @@ Kroky, které dělá Claude Code, jsou označené **(Claude)**.
 
 ---
 
-## 1. Ostrá tabulka a disk (L1)
+## 1. Ostré disky a tabulka (L1)
 
-**Disk.** Ostrý provoz používá existující sdílený disk **VEŘEJNÉ** se složkou „Orgány OSH PZ“ (rozhodnuto dříve, viz `docs/nastaveni-test.md`). Disk INTERNÍ zůstává uzavřený.
-1. Otevřít drive.google.com → **Sdílené disky → VEŘEJNÉ**.
-2. Zkontrolovat strukturu jako v testu: složka **Orgány OSH PZ** a v ní podsložky **VV, OKRR, OORM, OORS, OORB, OORV, OSP**. Chybějící založit (pravé tlačítko → Nová složka). Složky *Žádosti* a *Zálohy* založí skript sám.
-3. Pravé tlačítko na disku → **Spravovat členy** → přidat **spojka@oshpz.cz** jako **Správce obsahu**. Sborové skupiny (`sdh-…`, `okrsek-…`, `sbory@`) členy disku být nesmí.
-4. ID disku: otevřít disk, adresa v prohlížeči končí `…/drive/folders/<ID>` → zapsat si (`DISK_ID`).
-5. Totéž (Správce obsahu pro spojka@) na disku **evidence majetku** a právo úprav pro spojka@ ve třech tabulkách evidence (Číselníky, Majetek, Výpůjčky) a v tabulce **Sbory** (Skupiny OSH) – Sdílet → spojka@ → Editor.
+Ostrý provoz používá **dva sdílené disky** (rozhodnuto 7. 12. 2026):
+
+| Disk | K čemu | Kdo je členem | Nastavení |
+|---|---|---|---|
+| **VEŘEJNÉ** (existuje) | dokumenty orgánů – Spojka je jen čte, schvaluje a sdílí | okres, rady – jako dosud, plus spojka@ | `DISK_ID` = ID **složky** VEŘEJNÉ |
+| **OSHPZ** (nový, obdoba *OSHPZ – TEST*) | tabulka OSH data, zálohy, přílohy žádostí, podklady VV, soutěže, fotky příspěvků | jen spojka@ a správci | `DISK_DATA_ID` = ID disku |
+
+Proč: člen sdíleného disku vidí všechno, co na něm je. Na VEŘEJNÉ je víc lidí a skupin (sdílejí tam i jiné veřejné věci), takže tabulka s osobními údaji, její zálohy ani podklady VV tam být nesmí. Na VEŘEJNÉ navíc už existují složky *Soutěže* a *Akce*, do kterých by skript začal zapisovat.
+
+**Disk VEŘEJNÉ (dokumenty).**
+1. Otevřít drive.google.com → **Sdílené disky → VEŘEJNÉ** → složka **VEŘEJNÉ** → **Orgány OSH PZ**. Podsložky se musí jmenovat zkratkou: **VV, OKRR, OORM, OORS, OORB, OORV, OSP** (stav 7. 12. 2026: sedí).
+2. Pravé tlačítko na disku VEŘEJNÉ → **Spravovat členy** → přidat **spojka@oshpz.cz** jako **Správce obsahu**. Ostatní členové zůstávají. Sborové skupiny (`sdh-…`, `okrsek-…`, `sbory@`) členy disku být nesmí.
+3. `DISK_ID` = ID složky VEŘEJNÉ (ne disku): otevřít složku VEŘEJNÉ, adresa končí `…/drive/folders/<ID>` – `18PZ4KRAAQOgZBW-4CtzZ0iTN9Cb13ok7`.
+
+**Disk OSHPZ (nový).**
+1. Jako admin@: drive.google.com → **Sdílené disky** → **+ Nový** → název **OSHPZ** → Vytvořit.
+2. **Spravovat členy** → přidat **spojka@oshpz.cz** jako **Správce** a sebe (michal.kalian@) jako Správce. Nikoho dalšího; skupinu spravci@ jen pokud mají její členové vidět zálohy celé tabulky.
+3. Ozubené kolo → **Nastavení sdíleného disku**: nechat zapnuté **Povolit lidem mimo organizaci přístup k souborům** a **Povolit lidem, kteří nejsou členy, přístup k souborům** – skript sdílí jednotlivé soubory (fotky zveřejněných příspěvků, výsledkové listiny) odkazem.
+4. ID disku: otevřít disk, adresa končí `…/drive/folders/<ID>` → zapsat si (`DISK_DATA_ID`).
+
+**Evidence majetku a Sbory.** Správce obsahu pro spojka@ na disku **evidence majetku** a právo úprav ve třech tabulkách evidence (Číselníky, Majetek, Výpůjčky) a v tabulce **Sbory** (Skupiny OSH) – Sdílet → spojka@ → Editor.
 
 **Tabulka.**
 1. Přihlásit se do Google jako **spojka@oshpz.cz** (anonymní okno, ať se nepletou účty).
 2. sheets.google.com → **Prázdná tabulka** → přejmenovat na **OSH data** (bez „TEST“).
-3. Soubor → **Přesunout** → disk **VEŘEJNÉ**, ne do Orgány OSH PZ. Lepší je samostatná složka *Aplikace*, kterou vidí jen okres.
+3. Soubor → **Přesunout** → sdílený disk **OSHPZ** (ne VEŘEJNÉ).
 
 ## 2. Ostrý kalendář (L1)
 
@@ -47,7 +62,7 @@ Kroky, které dělá Claude Code, jsou označené **(Claude)**.
    - `GITHUB_TOKEN` = nový fine-grained token (krok 5.4).
 7. Obnovit tabulku (F5) → menu **OSH data → Založit / doplnit strukturu** → povolit oprávnění (Pokročilé → Přejít na OSH data → Povolit). Vzniknou všechny listy a Nastavení s `REZIM = OSTRY`.
 8. V listu **Nastavení** doplnit prázdné hodnoty:
-   - `DISK_ID`, `KALENDAR_ID` (kroky 1 a 2);
+   - `DISK_ID` (složka VEŘEJNÉ), `DISK_DATA_ID` (disk OSHPZ), `KALENDAR_ID` (kroky 1 a 2);
    - `TURNSTILE_SITEKEY` (stejný jako v testu);
    - `MAJETEK_CISELNIKY_ID`, `MAJETEK_TABULKA_ID`, `MAJETEK_VYPUJCKY_ID`, `MAJETEK_FOTO_DISK` a `SKUPINY_TABULKA_ID` – zkopírovat z Nastavení testovací tabulky;
    - `WEB_URL` = `https://novy.oshpz.cz` (do přepnutí DNS).

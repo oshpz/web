@@ -153,8 +153,8 @@ function zadostPriloha_(o, nazevSboru, req) {
   try { bajty = Utilities.base64Decode(String(req.data || '')); } catch (e) { return { ok: false, chyba: 'Soubor se nepodařilo přečíst.' }; }
   const chyba = overitSoubor_(nazev, mime, bajty.length, null, bajty);
   if (chyba) return { ok: false, chyba: chyba };
-  // složka Žádosti/<ID> na sdíleném disku
-  const disk = DriveApp.getFolderById(nastaveniWeb_('DISK_ID'));
+  // složka Žádosti/<ID> na disku aplikačních dat (diskData_)
+  const disk = diskData_();
   const it = disk.getFoldersByName('Žádosti'), koren = it.hasNext() ? it.next() : disk.createFolder('Žádosti');
   const it2 = koren.getFoldersByName(id), slozka = it2.hasNext() ? it2.next() : koren.createFolder(id);
   let pocet = 0; const fs = slozka.getFiles(); while (fs.hasNext()) { fs.next(); pocet++; }

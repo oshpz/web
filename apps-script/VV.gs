@@ -207,7 +207,7 @@ function vvUlozit_(o, ja, req) {
 function vvSlozka_(x, j) {
   const c = x.t.col;
   if (j.slozka) { try { return DriveApp.getFolderById(j.slozka); } catch (e) { console.warn('Složka jednání: ' + e.message); } }
-  const disk = DriveApp.getFolderById(nastaveniWeb_('DISK_ID')), dite = (r, n) => { const it = r.getFoldersByName(n); return it.hasNext() ? it.next() : r.createFolder(n); };
+  const disk = diskData_(), dite = (r, n) => { const it = r.getFoldersByName(n); return it.hasNext() ? it.next() : r.createFolder(n); };
   const nazev = Utilities.formatDate(new Date(j.termin), 'Europe/Prague', 'yyyyMMdd') + ' ' + j.nazev.replace(/[\\/:*?"<>|]+/g, ' ').slice(0, 100);
   const sl = dite(dite(dite(disk, 'VV'), 'Jednání'), nazev);
   x.t.sh.getRange(x.n, c('Složka podkladů – ID') + 1).setValue(sl.getId()); j.slozka = sl.getId();

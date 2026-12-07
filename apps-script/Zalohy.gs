@@ -2,7 +2,7 @@
  * OSH data – G2 zálohy a G5 archiv záznamu změn.
  * Nový soubor „Zalohy“ ve stejném projektu.
  *
- * Záloha: každou neděli ve 3:00 kopie celé tabulky + XLSX do složky Nastavení → SLOZKA_ZALOHY na sdíleném disku (DISK_ID).
+ * Záloha: každou neděli ve 3:00 kopie celé tabulky + XLSX do složky Nastavení → SLOZKA_ZALOHY na disku aplikačních dat (diskData_ – DISK_DATA_ID, jinak DISK_ID).
  *   Název „OSH data RRRRMMDD“. Drží se ZALOHY_TYDNY týdnů (výchozí 12), první záloha každého měsíce 12 měsíců.
  *   Tabulka OSH citlivé (rodná čísla) se nezálohuje – je záměrně jen na jednom místě.
  * Archiv: 1. den v měsíci se záznamy starší než 24 měsíců přesunou z listu „Záznam změn“
@@ -15,7 +15,7 @@ const ARCHIV_NAZEV = 'OSH záznam změn archiv';
 const ARCHIV_MESICU = 24, MESICNI_ZALOHY_MESICU = 12;
 
 function slozkaZaloh_() {
-  const disk = DriveApp.getFolderById(nastaveniWeb_('DISK_ID'));
+  const disk = diskData_();
   const nazev = nastaveniWeb_('SLOZKA_ZALOHY') || 'Zálohy';
   const it = disk.getFoldersByName(nazev);
   return it.hasNext() ? it.next() : disk.createFolder(nazev);

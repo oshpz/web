@@ -332,7 +332,7 @@ function soHarmPdf_(s, h) {
     s.discipliny.map(dd => '<h2>' + esc_(dd.d) + '</h2><table><tr><th>Čas</th><th>Dráha</th><th>Kategorie</th><th>Družstvo</th><th>Pokus</th></tr>' +
       h.rozpis.filter(e => e.d === dd.d).map(e => '<tr><td>' + soHodMin_(e.t) + '</td><td>' + e.dr + '.</td><td>' + esc_(e.kat) + '</td><td>' + esc_(jm[e.id] || '') + '</td><td>' + pok(e, dd) + '</td></tr>').join('') + '</table>').join('') + spojkaPata_() + '</body></html>';
   const rok = String(s.od || '').slice(0, 4) || String(new Date().getFullYear());
-  const disk = DriveApp.getFolderById(nastaveniWeb_('DISK_ID'));
+  const disk = diskData_();
   const it = disk.getFoldersByName('Soutěže'), koren = it.hasNext() ? it.next() : disk.createFolder('Soutěže');
   const it2 = koren.getFoldersByName(rok), slozka = it2.hasNext() ? it2.next() : koren.createFolder(rok);
   const nazev = s.nazev.replace(/[\\/:*?"<>|]+/g, ' ').slice(0, 120) + ' – harmonogram.pdf';
@@ -1227,7 +1227,7 @@ function soOzPdfUlozit_(id) {
   if (!x || !a) throw new Error('Soutěž nenalezena.');
   const s = soJson_(soObj_(x.t.h, x.r), soObj_(a.t.h, a.r));
   const rok = String(s.od || '').slice(0, 4) || String(new Date().getFullYear());
-  const disk = DriveApp.getFolderById(nastaveniWeb_('DISK_ID'));
+  const disk = diskData_();
   const it = disk.getFoldersByName('Soutěže'), koren = it.hasNext() ? it.next() : disk.createFolder('Soutěže');
   const it2 = koren.getFoldersByName(rok), slozka = it2.hasNext() ? it2.next() : koren.createFolder(rok);
   const nazev = s.nazev.replace(/[\\/:*?"<>|]+/g, ' ').slice(0, 120) + ' – organizační zabezpečení.pdf';
@@ -1595,7 +1595,7 @@ function soSdiletPdf_(url, verejne) {
 /** Výsledková listina do PDF (HTML → PDF) ve složce Soutěže/<rok> na sdíleném disku. Vrací odkaz. */
 function soPdf_(s, poradi) {
   const rok = String(s.od || '').slice(0, 4) || String(new Date().getFullYear());
-  const disk = DriveApp.getFolderById(nastaveniWeb_('DISK_ID'));
+  const disk = diskData_();
   const it = disk.getFoldersByName('Soutěže'), koren = it.hasNext() ? it.next() : disk.createFolder('Soutěže');
   const it2 = koren.getFoldersByName(rok), slozka = it2.hasNext() ? it2.next() : koren.createFolder(rok);
   const cas = x => x == null ? '' : String(Number(x).toFixed(2)).replace('.', ',');

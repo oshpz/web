@@ -430,7 +430,8 @@ Listy Evidence majetku jsou v samostatných tabulkách staré aplikace (sloupec 
 | `CITLIVE_ID` | OSH-data-struktura.gs |
 | `CLENOVE_UPOZORNIT_DNY` | Clenove.gs |
 | `CLENOVE_VYMAZ_DNY` | Clenove.gs |
-| `DISK_ID` | Dokumenty.gs |
+| `DISK_DATA_ID` | API.gs |
+| `DISK_ID` | API.gs |
 | `DOMENA` | API.gs |
 | `GITHUB_REPO` | API.gs |
 | `GITHUB_VETEV` | API.gs |

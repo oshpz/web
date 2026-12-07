@@ -191,6 +191,12 @@ function cistVerejne_(co, p) {
 let _ss = null, _nast = null;
 const CACHE_NAST_S = 300, CACHE_LISTY_S = 120, LISTY_V_MEZIPAMETI = ['Uživatelé', 'Sbory'];
 
+/**
+ * Kam skript ukládá vlastní data (Zálohy, Žádosti, Příspěvky, Soutěže, VV/Jednání): Nastavení DISK_DATA_ID, jinak DISK_ID (TEST).
+ * V ostrém provozu je DISK_ID složka dokumentů orgánů na disku VEŘEJNÉ, kde je víc členů – aplikační data tam nepatří (viděli by je všichni).
+ */
+function diskData_() { return DriveApp.getFolderById(nastaveniWeb_('DISK_DATA_ID') || nastaveniWeb_('DISK_ID')); }
+
 function dataSs_() { return _ss || (_ss = SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty('TABULKA_ID'))); }
 
 /** Uživatelé a Sbory (oprávnění při každém požadavku): 2 minuty v mezipaměti, ruční úprava listu ji hned smaže (priUprave). */

@@ -107,7 +107,8 @@ Výchozí hodnoty vloží **Založit / doplnit strukturu**, a to jen u chybějí
 | `REZIM` | `TEST` | `OSTRY` | |
 | `TEST_EMAIL`, `TEST_KODY_PRIMO` | `spravci@oshpz.cz`, `ANO` | stejné | v ostrém se nepoužívají |
 | `DOMENA`, `ODESILATEL` | `oshpz.cz`, `spojka@oshpz.cz` | stejné | |
-| `DISK_ID` | *OSHPZ – TEST* (docs/nastaveni-test.md) | **doplnit** – disk VEŘEJNÉ | |
+| `DISK_ID` | *OSHPZ – TEST* (docs/nastaveni-test.md) | složka VEŘEJNÉ na disku VEŘEJNÉ (dokumenty orgánů) | |
+| `DISK_DATA_ID` | prázdné (= `DISK_ID`) | **doplnit** – nový disk *OSHPZ* (tabulka, zálohy, žádosti, VV, soutěže, příspěvky) | jen spojka@ a správci |
 | `SLOZKA_ORGANY` | `Orgány OSH PZ` | stejné | podsložky VV, OKRR, OORM, OORS, OORB, OORV, OSP |
 | `KALENDAR_ID` | *OSHPZ – TEST* | **doplnit** | |
 | `WEB_URL` | `https://test.oshpz.cz` | `https://oshpz.cz` | při souběhu `https://novy.oshpz.cz` |
@@ -129,7 +130,7 @@ Tabulka → **OSH data → Kontrola prostředí**, nebo v editoru Apps Script sp
 - **Nastavení:** povinné a doporučené klíče, `TABULKA_ID`;
 - **Vlastnosti skriptu:** `TURNSTILE_SECRET`, `GITHUB_TOKEN`;
 - **disk:**
-  - přístup k `DISK_ID` s právem přidávat soubory, název bez „TEST“;
+  - přístup k `DISK_ID` (disk nebo složka s Orgány OSH PZ) a `DISK_DATA_ID` s právem přidávat soubory, název bez „TEST“; v ostrém POZOR, když `DISK_DATA_ID` chybí, je na stejném disku jako dokumenty, nebo když na disku dokumentů leží tabulka;
   - složka orgánů se všemi podsložkami;
   - sborové skupiny nejsou členy disku;
 - **kalendář:** účet skriptu ho vidí, název bez „TEST“;

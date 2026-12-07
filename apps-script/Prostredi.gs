@@ -44,16 +44,37 @@ function kontrolaProstredi() {
   if (ostry && N('GITHUB_REPO') === 'oshpz/web') chybi('Nastavení', 'GITHUB_REPO', 'ostrý režim by zapisoval do testovacího repozitáře');
 
   // 3) přístup k prostředkům
-  if (N('DISK_ID')) zkus('Disk', 'Sdílený disk DISK_ID', () => {
-    const d = Drive.Drives.get(N('DISK_ID'), { fields: 'name,capabilities' });
-    if (ostry && /TEST/i.test(d.name)) throw new Error('ostrý režim, ale disk se jmenuje „' + d.name + '“');
-    if (!d.capabilities || !d.capabilities.canAddChildren) throw new Error('„' + d.name + '“ – účet skriptu nemá právo přidávat soubory (potřeba Správce obsahu nebo Správce)');
+  // DISK_ID = sdílený disk nebo složka na něm (ostrý: složka VEŘEJNÉ, ve které je „Orgány OSH PZ“)
+  const pstDisk = id => { const f = Drive.Files.get(id, { supportsAllDrives: true, fields: 'id,name,driveId,capabilities' }); return { f: f, disk: f.driveId ? Drive.Drives.get(f.driveId, { fields: 'name' }).name : '' }; };
+  let diskDok = '';
+  if (N('DISK_ID')) zkus('Disk', 'Dokumenty orgánů DISK_ID', () => {
+    const x = pstDisk(N('DISK_ID')), jm = x.disk ? (x.f.driveId === N('DISK_ID') ? x.disk : x.disk + ' › ' + x.f.name) : x.f.name; diskDok = x.f.driveId || '';
+    if (!x.disk) throw new Error('„' + x.f.name + '“ není na sdíleném disku');
+    if (ostry && /TEST/i.test(x.disk)) throw new Error('ostrý režim, ale disk se jmenuje „' + x.disk + '“');
+    if (!x.f.capabilities || !x.f.capabilities.canAddChildren) throw new Error('„' + jm + '“ – účet skriptu nemá právo přidávat soubory (potřeba Správce obsahu nebo Správce)');
     const it = DriveApp.getFolderById(N('DISK_ID')).getFoldersByName(N('SLOZKA_ORGANY'));
-    if (!it.hasNext()) throw new Error('„' + d.name + '“ – chybí složka „' + N('SLOZKA_ORGANY') + '“');
+    if (!it.hasNext()) throw new Error('„' + jm + '“ – chybí složka „' + N('SLOZKA_ORGANY') + '“ (DISK_ID musí být složka, ve které leží přímo)');
     const org = it.next(), maji = []; const f = org.getFolders(); while (f.hasNext()) maji.push(f.next().getName());
     const chybiOrg = ORGANY_PORADI.filter(o => maji.indexOf(o) < 0);
     if (chybiOrg.length) throw new Error('ve složce „' + N('SLOZKA_ORGANY') + '“ chybí podsložky ' + chybiOrg.join(', '));
-    return d.name + ', složky orgánů úplné';
+    return jm + ', složky orgánů úplné';
+  });
+  // aplikační data (zálohy tabulky, přílohy žádostí, podklady VV, soutěže, fotky příspěvků) nesmí vidět všichni členové disku dokumentů
+  if (N('DISK_DATA_ID')) zkus('Disk', 'Aplikační data DISK_DATA_ID', () => {
+    const x = pstDisk(N('DISK_DATA_ID'));
+    if (!x.disk) throw new Error('„' + x.f.name + '“ není na sdíleném disku');
+    if (ostry && /TEST/i.test(x.disk)) throw new Error('ostrý režim, ale disk se jmenuje „' + x.disk + '“');
+    if (!x.f.capabilities || !x.f.capabilities.canAddChildren) throw new Error('„' + x.disk + '“ – účet skriptu nemá právo přidávat soubory');
+    if (diskDok && x.f.driveId === diskDok) { pozor('Disk', 'Aplikační data DISK_DATA_ID', 'je na stejném sdíleném disku jako dokumenty orgánů – zálohy a přílohy uvidí všichni jeho členové'); return false; }
+    const lide = []; let token;
+    do { const r = Drive.Permissions.list(N('DISK_DATA_ID'), { supportsAllDrives: true, fields: 'nextPageToken,permissions(emailAddress)', pageToken: token }); (r.permissions || []).forEach(p => lide.push(p.emailAddress || '')); token = r.nextPageToken; } while (token);
+    return x.disk + ', přístup má ' + lide.length + ': ' + lide.join(', ');
+  });
+  else if (ostry) pozor('Disk', 'Aplikační data DISK_DATA_ID', 'není nastaveno – zálohy tabulky, přílohy žádostí, podklady VV, soutěže a fotky příspěvků se ukládají na disk dokumentů a vidí je všichni jeho členové');
+  if (ostry) zkus('Disk', 'Tabulka OSH data mimo disk dokumentů', () => {
+    const t = Drive.Files.get(pp.getProperty('TABULKA_ID'), { supportsAllDrives: true, fields: 'driveId' });
+    if (diskDok && t.driveId === diskDok) { pozor('Disk', 'Tabulka OSH data mimo disk dokumentů', 'tabulka leží na disku dokumentů orgánů – vidí ji a mohou upravit všichni jeho členové; přesuňte ji na disk aplikačních dat'); return false; }
+    return t.driveId ? 'jiný sdílený disk' : 'Můj disk účtu';
   });
   if (N('DISK_ID')) zkus('Disk', 'Sborové skupiny nejsou členy disku', () => {
     const lide = []; let token;

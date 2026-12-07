@@ -38,6 +38,7 @@ pages_default: https://oshpz.github.io/web/
 - Tabulka OSH data TEST: 1efB7L11PVpybZi_j-YILtJ_U3sCP58ESg3eKqKJP0Tg
 
 ## Ostrá verze – sdílené disky
-- **VEŘEJNÉ** (už existuje): složka „Orgány OSH PZ“ s podsložkami orgánů. Sdílení odkazem povoleno. `DISK_ID` v listu Nastavení ostré tabulky = ID disku VEŘEJNÉ.
+- **VEŘEJNÉ** (už existuje): složka „Orgány OSH PZ“ s podsložkami orgánů. Sdílení odkazem povoleno. `DISK_ID` v listu Nastavení ostré tabulky = ID **složky** VEŘEJNÉ na tomto disku (v ní leží Orgány OSH PZ).
+- **OSHPZ** (nový, 7. 12. 2026; obdoba OSHPZ – TEST): tabulka OSH data, zálohy, přílohy žádostí, podklady VV, soutěže a fotky příspěvků. Členy jen spojka@ a správci. `DISK_DATA_ID` = ID disku.
 - **INTERNÍ**: zůstává uzavřený (bez sdílení mimo organizaci). Aplikace do něj nesahá.
 - Soubory na VEŘEJNÉ nejsou veřejné, dokud je někdo neschválí – do té doby je vidí jen členové disku.

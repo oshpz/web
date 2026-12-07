@@ -8,7 +8,7 @@
  * Stavy: koncept → ke schválení → zveřejněno (→ zveřejnění zrušeno); ke schválení → vráceno k úpravě (povinná poznámka) → ke schválení.
  * Text je omezený Markdown (odstavce, **tučně**, [odkaz](https://…), odrážky „- “). Ukládá se vyčištěný, do HTML ho převádí
  *   jen prHtml_ (vše escapuje) – web ani aplikace nikdy nevkládají surový text jako HTML.
- * Soubory: složka Příspěvky/<ID> na sdíleném disku (DISK_ID); seznam v sloupci „Přílohy“ (JSON, vyplňuje aplikace).
+ * Soubory: složka Příspěvky/<ID> na disku aplikačních dat (diskData_ – DISK_DATA_ID, jinak DISK_ID); seznam v sloupci „Přílohy“ (JSON, vyplňuje aplikace).
  *   Fotky zmenší prohlížeč (1600 px, JPEG, bez EXIF/GPS), fotky z e-mailu zmenší server přes náhled Disku (prZmensitFoto_).
  *   Sdílení až po zveřejnění: veřejnost = odkazem, všechny sbory = skupina sbory@ (nastavitSdileni_). Stažení sdílení zruší.
  * E-mail: časovač každých 10 min (prijmoutPrispevkyEmailem) čte poštu na PRISPEVKY_EMAIL za 14 dní bez štítku OSH-prispevky/… (alias účtu, pod kterým
@@ -300,7 +300,7 @@ function prSmazat_(o, req) {
 /* ---------- soubory ---------- */
 
 function prSlozka_(id, r, t) {
-  const disk = DriveApp.getFolderById(nastaveniWeb_('DISK_ID'));
+  const disk = diskData_();
   const it = disk.getFoldersByName('Příspěvky'), koren = it.hasNext() ? it.next() : disk.createFolder('Příspěvky');
   const it2 = koren.getFoldersByName(id), slozka = it2.hasNext() ? it2.next() : koren.createFolder(id);
   if (r && t && !r[t.h.indexOf('Fotky – složka')]) r[t.h.indexOf('Fotky – složka')] = 'https://drive.google.com/drive/folders/' + slozka.getId();

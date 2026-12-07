@@ -34,6 +34,7 @@ Aplikace se jmenuje **Spojka** (logo a pravidla `assets/spojka/README.md`), web 
 - `this.CFG` / `this.OSTRY` v obou šablonách: v OSTRÉM provozu žádná vestavěná ukázka (web při výpadku hláška `vypadek`, aplikace bez „Vyzkoušet ukázku“ a bez obrazovek mimo `LIVE_VIEWS` / `SB_LIVE_VIEWS`). Bez `config.js` (Claude Design) = TEST.
 - `noindex` (`data-prostredi="test"`) a proužek „Testovací verze“ jen v TESTu – noindex vkládá `nasadit.sh`, proužek je v `prostredi/test.config.js`. CSP doplní `nasadit.sh` podle konfigurace.
 - Nasazení: `./nasadit.sh test` (místo ručního push webu), `./nasadit.sh server test` (místo `clasp push` + `deploy`), `./nasadit.sh ostry [--cname …] [--nanecisto]`, `./nasadit.sh server ostry`. Odmítne necommitnuté změny a `DOPLNIT`.
+- **Dva disky v ostrém provozu** (7. 12. 2026): `DISK_ID` = složka s dokumenty orgánů (ostrý: složka VEŘEJNÉ na disku VEŘEJNÉ, kde je víc členů) – skript ji jen čte, schvaluje a sdílí; vše, co skript sám zakládá (Zálohy, Žádosti, Příspěvky, Soutěže, VV/Jednání), jde přes `diskData_()` na `DISK_DATA_ID` (ostrý: disk OSHPZ jen pro spojka@ a správce; v TESTu prázdné = `DISK_ID`). Novou složku s daty aplikace zakládej jen přes `diskData_()`, nikdy na `DISK_ID`.
 - Server: ID jen v listu Nastavení a ve Vlastnostech skriptu (`PROSTREDI`, `TABULKA_ID`, `TURNSTILE_SECRET`, `GITHUB_TOKEN`); `data/web.json` se zapisuje do `GITHUB_REPO` / `GITHUB_VETEV`. `kontrolaProstredi` (`Prostredi.gs`, menu OSH data) vypíše, co chybí.
 
 ## Data a ID (test)
