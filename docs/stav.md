@@ -194,4 +194,5 @@ Hlasování „Spojka a nový web OSH – rozhodnutí per rollam“ (podklady `d
 
 ## Čeká na okres (blokuje)
 - **R2** – VV rozhodl 3. 12. 2026; zbývá doplnit jména k rolím popsaným funkcí (starosta + člen VV, kancelář + zástupce…) a zapsat je do listu Uživatelé.
-- **Pilot** – vybrat 2–3 sbory a soutěž pro závodní panel (správce s OORM a OORS).
+- **Pilot** – vybrat 2–3 sbory (správce s OORM a OORS). **Závodní panel (T3) odložen** (rozhodnutí správce 7. 12. 2026): v zimě není soutěž, vyzkouší se v roce 2027 před první soutěží; test soutěží teď nemá prioritu a spuštění (T4, L4) na něm nezávisí – VV o tom informovat při vyhodnocení pilotu (usnesení počítalo se soutěží v termínu pilotu).
+- **Kontrola rolí**: menu OSH data → Kontrola rolí (`kontrolaRoli`, `Prostredi.gs`) vypíše, kdo má jakou roli, a upozorní na role s méně než dvěma lidmi, neaktivní řádky s rolí, neznámé hodnoty a nesoulad počtu členů VV s listem Členové orgánů.

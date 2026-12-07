@@ -141,3 +141,52 @@ function kontrolaProstredi() {
   console.log(text);
   return text;
 }
+
+/* ---------- kontrola rolí (R2, usnesení VV 3. 12. 2026: u každé role dva lidé) ---------- */
+
+/** Přehled rolí z listu Uživatelé a co neodpovídá pravidlu VV. Nic nemění. Vrací { text, pozor: [...] } (bez e-mailů, jen jména – kde jméno chybí, část e-mailu před @). */
+function kontrolaRoliData_() {
+  const vse = radky_('Uživatelé').filter(r => String(r['E-mail'] || '').trim()), akt = vse.filter(r => ano_(r['Aktivní']));
+  const jm = r => String(r['Jméno'] || '').trim() || String(r['E-mail']).split('@')[0];
+  const hod = (r, k) => { const v = String(r[k] == null ? '' : r[k]).trim(); return v && v.toUpperCase() !== 'NE' ? v : ''; };
+  const drzi = (k, f) => akt.filter(r => hod(r, k) && (!f || f(hod(r, k).toLowerCase()))).map(r => jm(r) + (ano_(hod(r, k)) ? '' : ' (' + hod(r, k) + ')'));
+  const pozor = [], radky = [];
+  const role = (nazev, lide, min) => { radky.push(nazev + ': ' + (lide.length ? lide.join(', ') : '—')); if (lide.length < min) pozor.push(nazev + ': ' + lide.length + (lide.length === 1 ? ' člověk' : ' lidí') + ', VV schválil ' + min); };
+  ['Akce', 'Majetek', 'Přihlášky', 'Sbory', 'Dokumenty', 'Termíny'].forEach(k => role(k, drzi(k), 2));
+  role('Příspěvky – zveřejnit', drzi('Příspěvky', v => v === 'zveřejnit'), 2);
+  role('Příspěvky – navrhnout', drzi('Příspěvky', v => v === 'navrhnout'), 0);
+  role('Soutěže – mládež', drzi('Soutěže', v => v === 'mh' || v === 'všechny' || v === 'ano'), 2);
+  role('Soutěže – dospělí', drzi('Soutěže', v => v === 'dospělí' || v === 'všechny' || v === 'ano'), 2);
+  role('Školení – mládež', drzi('Školení', v => v === 'mh' || v === 'všechny' || v === 'ano'), 2);
+  role('Školení – dospělí', drzi('Školení', v => v === 'dospělí' || v === 'všechny' || v === 'ano'), 0);
+  role('Správce', drzi('Správce'), 2);
+  const vv = drzi('VV'), zap = drzi('VV', v => v === 'zapisovatel');
+  role('VV (hlasují)', vv, 1);
+  if (zap.length !== 1) pozor.push('VV: stálý zapisovatel má být jeden, je jich ' + zap.length);
+  try {
+    const organ = radky_('Členové orgánů').filter(r => String(r['Orgán'] || '').trim() === 'VV' && String(r['Aktivní'] || '').trim().toUpperCase() !== 'NE').length;
+    if (organ && organ !== vv.length) pozor.push('VV: v listu Členové orgánů je ' + organ + ' členů VV, roli VV má ' + vv.length);
+  } catch (e) {}
+  // řádky, které nedávají smysl
+  const videno = {};
+  vse.forEach(r => {
+    const e = normEmail_(r['E-mail']), maRoli = ROLE_SLOUPCE.some(k => hod(r, k));
+    if (videno[e]) pozor.push(jm(r) + ': e-mail je v listu dvakrát – platí první aktivní řádek'); videno[e] = true;
+    if (ano_(r['Aktivní']) && !maRoli) pozor.push(jm(r) + ': aktivní, ale bez jakékoli role');
+    if (!ano_(r['Aktivní']) && maRoli) pozor.push(jm(r) + ': má role, ale Aktivní není ANO – nepřihlásí se');
+    if (!String(r['Jméno'] || '').trim()) pozor.push(jm(r) + ': chybí Jméno (iniciály v hlavičce, podpisy v záznamech)');
+    ['Soutěže', 'Školení'].forEach(k => { const v = hod(r, k).toLowerCase(); if (v && ['všechny', 'mh', 'dospělí', 'ano'].indexOf(v) < 0) pozor.push(jm(r) + ': neznámá hodnota „' + hod(r, k) + '“ ve sloupci ' + k); });
+    const p = hod(r, 'Příspěvky').toLowerCase(); if (p && ['zveřejnit', 'navrhnout'].indexOf(p) < 0) pozor.push(jm(r) + ': neznámá hodnota „' + hod(r, 'Příspěvky') + '“ ve sloupci Příspěvky');
+    const v = hod(r, 'VV').toLowerCase(); if (v && ['ano', 'zapisovatel'].indexOf(v) < 0) pozor.push(jm(r) + ': neznámá hodnota „' + hod(r, 'VV') + '“ ve sloupci VV');
+  });
+  const text = 'Aktivních uživatelů okresu: ' + akt.length + ' (řádků ' + vse.length + ')\n\n' + radky.join('\n') + '\n\n' + (pozor.length ? 'POZOR (' + pozor.length + '):\n• ' + pozor.join('\n• ') : 'Vše odpovídá: u každé role jsou aspoň dva lidé.');
+  return { text: text, pozor: pozor };
+}
+
+/** Menu OSH data → Kontrola rolí (kdo má jakou roli, co chybí podle usnesení VV). */
+function kontrolaRoli() {
+  const d = kontrolaRoliData_();
+  console.log(d.text);
+  try { SpreadsheetApp.getUi().alert('Kontrola rolí – list Uživatelé', d.text, SpreadsheetApp.getUi().ButtonSet.OK); } catch (e) {}
+  return d.text;
+}

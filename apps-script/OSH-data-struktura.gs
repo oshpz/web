@@ -368,7 +368,8 @@ function onOpen() {
       .addItem('Úklid testů: náhled (nic nemaže)', 'uklidTestuNahled')
       .addItem('Úklid testů: smazat zaškrtnuté', 'uklidTestuProvest')
       .addSeparator()
-      .addItem('Kontrola prostředí (co chybí ke spuštění)', 'kontrolaProstredi').addToUi();
+      .addItem('Kontrola prostředí (co chybí ke spuštění)', 'kontrolaProstredi')
+      .addItem('Kontrola rolí (kdo má jakou roli, pravidlo dvou lidí)', 'kontrolaRoli').addToUi();
   } catch (e) {}
 }
 
