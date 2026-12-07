@@ -186,7 +186,7 @@ Aktualizace zveřejněného stavu:
 
 ## Rozhodnutí VV 3. 12. 2026 (per rollam ve Spojce)
 Hlasování „Spojka a nový web OSH – rozhodnutí per rollam“ (podklady `docs/podklady-vv.html`, 11 členů VV, potřeba 6 hlasů Pro, nikdo proti ani se nezdržel) – **všech pět bodů přijato**:
-1. **Lidé a role v okrese** (9 pro) – obsazení rolí podle tabulky v podkladech, u každé role dva lidé; Soutěže mládež Michal Zrno, dospělí Petr Kšána, Školení Petr Kšána, VV zapisovatelka Petra Myslínová, Správce Michal Kalian a Petra Myslínová. Role přiděluje správce, změny schvaluje starosta. → **R2 rozhodnuto**; zbývá zapsat lidi do listu Uživatelé.
+1. **Lidé a role v okrese** (9 pro) – obsazení rolí podle tabulky v podkladech, u každé role dva lidé; Soutěže mládež Michal Zrno, dospělí Petr Kšána, Školení Petr Kšána, VV zapisovatelka Petra Myslínová, Správce Michal Kalián a Petra Myslínová. Role přiděluje správce, změny schvaluje starosta. → **R2 rozhodnuto**; zbývá zapsat lidi do listu Uživatelé.
 2. **Osobní údaje a poučení pro sbory** (9 pro) – záznam o zpracování, lhůty a text poučení Lidé sboru. → **G1, R9 hotovo**; lhůty do údržby = G1b výše.
 3. **Pilot se 2–3 sbory** (8 pro) – 2–3 týdny, sbory vybere správce s OORM a OORS, závodní panel na soutěži v termínu pilotu.
 4. **Odvod a další postup** (9 pro) – odvod 200 Kč dospělý i mladý hasič (odpovídá `ODVOD_DOSPELY` / `ODVOD_MH`), příprava ostrého provozu; o přepnutí oshpz.cz rozhodne VV po vyhodnocení pilotu.

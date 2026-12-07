@@ -1,6 +1,6 @@
 # CLAUDE.md – Web a aplikace OSH Praha – západ
 
-Kontext pro Claude Code. Komunikuj **česky**, stručně. Uživatel (Michal Kalian) je správce Google Workspace okresu, ne vývojář na plný úvazek – u každého kroku, který dělá on (Admin konzole, Apps Script, DNS), napiš přesný postup klikání.
+Kontext pro Claude Code. Komunikuj **česky**, stručně. Uživatel (Michal Kalián) je správce Google Workspace okresu, ne vývojář na plný úvazek – u každého kroku, který dělá on (Admin konzole, Apps Script, DNS), napiš přesný postup klikání.
 
 ## Co to je
 Nový web a aplikace Okresního sdružení hasičů Praha – západ (OSH PZ, 71 sborů, 12 okrsků). Nahrazuje starý Joomla web www.oshpz.cz, který **zatím běží dál** – nic na něm neměň.

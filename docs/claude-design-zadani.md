@@ -291,7 +291,7 @@ Odchylky a doplňky 1. vlny (k posouzení v Claude Design):
 - Zachovat formát `.dc.html` (díry jen tečkové cesty, `<sc-for>`, `<sc-if>`) a kostry `x.kostra` (F14).
 
 ### Postup a výstup
-1. **Návrh vzoru** na dvou obrazovkách – **Kalendář** a **Dokumenty**, okres i sbor, počítač i telefon (393 px). Ke schválení správcem (Michal Kalian).
+1. **Návrh vzoru** na dvou obrazovkách – **Kalendář** a **Dokumenty**, okres i sbor, počítač i telefon (393 px). Ke schválení správcem (Michal Kalián).
 2. Po schválení: specifikace tříd a tvaru řádku (výška, mezery, písmo, štítky) a pořadí převodu ostatních obrazovek podle tabulky typů.
 3. Do repozitáře převede Claude Code obrazovku po obrazovce (začne Kalendářem a Dokumenty), po každé snímky do `docs/claude-design/seznamy/` pro kontrolu.
 
