@@ -89,7 +89,7 @@ nav.obsah ol { margin:0; columns:2 280px; }
 <tr><th>Odkud</th><td>od uchazeče (formulář na webu a jeho osobní odkaz), nebo od sboru (portál sboru)</td></tr>
 <tr><th>Kdo vidí</th><td>uchazeč – jen svou přihlášku přes osobní odkaz z e-mailu · výbor sboru – jméno, datum narození, kontakt, dopis a fotku; PDF s rodným číslem a adresou až po přijetí · okres, role Přihlášky a Správce – vše, rodné číslo v aplikaci jen maskované (******/1234)</td></tr>
 <tr><th>Kde je uloženo</th><td><strong>Tabulka OSH data</strong>, list Členské přihlášky: jen jméno, datum narození, kategorie, kontakt, stav a platby – <strong>bez rodného čísla a adresy</strong>. <strong>Důvěrná složka</strong> „Přihlášky členů OSH (důvěrné)“ na Můj disk účtu aplikace, bez sdílení: vyplněné PDF, údaje (udaje.json), fotka, skeny. Osobní odkaz uchazeče: v tabulce jen jeho otisk, samotný odkaz jen v e-mailu a v důvěrné složce.</td></tr>
-<tr><th>Lhůty výmazu</th><td>Automaticky (noční údržba): údaje, PDF a fotka <strong>90 dní po zápisu do evidence</strong>, <strong>30 dní</strong> po nepřijetí sborem, zamítnutí okresem nebo zrušení (Nastavení PRIHLASKY_VYMAZ_*). <strong>Skeny</strong> podepsané přihlášky se mažou <strong>1 rok po zápisu do evidence</strong>, <strong>řádek v tabulce</strong> (bez rodného čísla) po 1 roce u nepřijatých, zamítnutých a zrušených a po 3 letech u zapsaných; žádost čekající na doplnění bez reakce se po 60 dnech zruší (<a href="#rozhodnuti">rozhodnutí VV</a>; do noční údržby se doplňuje).</td></tr>
+<tr><th>Lhůty výmazu</th><td>Automaticky (noční údržba): údaje, PDF a fotka <strong>90 dní po zápisu do evidence</strong>, <strong>30 dní</strong> po nepřijetí sborem, zamítnutí okresem nebo zrušení (Nastavení PRIHLASKY_VYMAZ_*). <strong>Skeny</strong> podepsané přihlášky se mažou <strong>1 rok po zápisu do evidence</strong>, <strong>řádek v tabulce</strong> (bez rodného čísla) po 1 roce u nepřijatých, zamítnutých a zrušených a po 3 letech u zapsaných; žádost čekající na doplnění bez reakce se po 60 dnech zruší (<a href="#rozhodnuti">rozhodnutí VV</a>; Nastavení PRIHLASKY_DOPLNIT_DNY, PRIHLASKY_VYMAZ_SKEN_DNY, PRIHLASKY_VYMAZ_RADEK_*). Řádek zapsané přihlášky s dlužným odvodem zůstává do vyrovnání.</td></tr>
 <tr><th>E-maily</th><td>Jen jméno, sbor, stav a odkaz (u vzniku členství i den zápisu) – nikdy rodné číslo ani adresa. Totéž platí pro záznam změn a technický log.</td></tr>
 <tr><th>Mimo aplikaci</th><td>Export pro evidenci (CSV s rodnými čísly, pro ruční přepis – evidencesdh.cz soubor nenahraje) si okres stáhne do počítače; každé stažení se zapíše do záznamu změn. Po přepisu do evidencesdh.cz soubor smazat. Vytištěnou přihlášku si ponechává sbor podle pravidel SH ČMS.</td></tr>
 </tbody></table></div>
@@ -101,7 +101,7 @@ nav.obsah ol { margin:0; columns:2 280px; }
 <tr><th>Odkud</th><td>od člena / zákonného zástupce (formulář na webu ?stranka=prestup a osobní odkaz), nebo od přijímajícího sboru (portál sboru → Přestupy)</td></tr>
 <tr><th>Kdo vidí</th><td>žadatel – jen svůj přestup přes osobní odkaz (bez e-mailů členů výboru) · výbory obou sborů z okresu · okres, role Přihlášky a Správce</td></tr>
 <tr><th>Kde je uloženo</th><td>Tabulka OSH data, list Přestupy. Sken lístku v důvěrné složce „Přihlášky členů OSH (důvěrné)“/Přestupy na Můj disk účtu aplikace, bez sdílení. Osobní odkaz: v tabulce jen otisk.</td></tr>
-<tr><th>Lhůty výmazu</th><td>Řádek a sken 90 dní po provedení, zamítnutí nebo zrušení (podle schváleného záznamu; do noční údržby se doplňuje – zatím se nic automaticky nemaže).</td></tr>
+<tr><th>Lhůty výmazu</th><td>Automaticky (noční údržba): řádek a sken <strong>90 dní</strong> po provedení, zamítnutí nebo zrušení (Nastavení PRESTUPY_VYMAZ_DNY).</td></tr>
 <tr><th>E-maily</th><td>Jméno, sbory, stav a odkaz – nic dalšího.</td></tr>
 </tbody></table></div>
 
@@ -151,14 +151,14 @@ nav.obsah ol { margin:0; columns:2 280px; }
 <div class="tab"><table class="karta"><tbody>
 <tr><th>Účel</th><td>Přístup do aplikace jen pro známé lidi, ochrana proti zneužití a dohledatelnost, kdo co změnil.</td></tr>
 <tr><th>Údaje</th><td>e-mail, jméno a role (list Uživatelé u okresu, členství ve skupině u sborů) · jednorázový kód (uložen jen jako otisk, platí 10 minut) · relace (30 dní, u rolí, které zveřejňují na web, 7 dní) · upozornění na přihlášení e-mailem · záznam změn (kdo, kdy, co před a po) · ověření proti robotům Cloudflare Turnstile</td></tr>
-<tr><th>Lhůta</th><td>relace podle platnosti; záznam změn 24 měsíců v tabulce, pak archiv „OSH záznam změn archiv“ – archiv se uchovává 5 let (<a href="#rozhodnuti">rozhodnutí VV</a>)</td></tr>
+<tr><th>Lhůta</th><td>relace podle platnosti; záznam změn 24 měsíců v tabulce, pak archiv „OSH záznam změn archiv“ – v archivu zůstávají 5 let, pak se mažou (Nastavení ZAZNAM_ARCHIV_LET; <a href="#rozhodnuti">rozhodnutí VV</a>)</td></tr>
 </tbody></table></div>
 
 <h2 id="organy">Členové orgánů okresu na webu</h2>
 <p>Jméno, funkce a sbor členů VV, OKRR, odborných rad a shromáždění jsou veřejné na webu (list Členové orgánů). <strong>Telefon a e-mail jen se souhlasem dotyčného</strong> (sloupec Kontakt na web = ANO). Ukončená funkce: Aktivní = NE, z webu zmizí. Statická kopie dat webu (data/web.json ve veřejném repozitáři GitHub) obsahuje jen jména, nikdy kontakty.</p>
 
 <h2 id="zadosti">Žádosti sborů o akce a vybavení</h2>
-<p>Sbor podává žádost o pořádání akce: e-mail pořadatele pro odpověď, popis akce, přílohy (složka Žádosti na sdíleném disku okresu), rezervace vybavení. Vidí sbor a okres (role Akce, Správce). Schválená akce je v kalendáři a na webu bez osobních údajů. Uchovávají se 3 roky po akci (<a href="#rozhodnuti">rozhodnutí VV</a>).</p>
+<p>Sbor podává žádost o pořádání akce: e-mail pořadatele pro odpověď, popis akce, přílohy (složka Žádosti na sdíleném disku okresu), rezervace vybavení. Vidí sbor a okres (role Akce, Správce). Schválená akce je v kalendáři a na webu bez osobních údajů. Žádost i přílohy se mažou 3 roky po akci (Nastavení ZADOSTI_VYMAZ_DNY; <a href="#rozhodnuti">rozhodnutí VV</a>).</p>
 
 <h2 id="prispevky">Příspěvky na web</h2>
 <p>Autor je na webu uveden jen jménem, e-mail navrhovatele vidí jen okres. Fotky z akcí zmenší prohlížeč nebo server a <strong>odstraní z nich údaje o poloze (EXIF/GPS)</strong>. Soubory se sdílejí až po zveřejnění, stažený příspěvek zmizí z webu. Fotky z akcí a soutěží zveřejňujeme z oprávněného zájmu informovat o činnosti (čl. 6 odst. 1 f) GDPR); kdo nechce být na webu, napíše na spravci@ a fotku hned stáhneme. Detailní portréty dětí – <a href="#rozhodnuti">k rozhodnutí</a>.</p>
@@ -192,7 +192,7 @@ nav.obsah ol { margin:0; columns:2 280px; }
 </ul>
 
 <h2 id="rozhodnuti">Rozhodnutí VV</h2>
-<p><strong>Výkonný výbor záznam, pravidla níže a text poučení pro sbory schválil</strong> hlasováním per rollam ve Spojce uzavřeným 3. 12. 2026 (bod 2 usnesení: 9 hlasů pro z 11 členů VV, nikdo proti; záznam o hlasování je mezi dokumenty VV). Lhůty, které noční údržba ještě neumí (body 1–4 a přestupy), se do ní doplňují.</p>
+<p><strong>Výkonný výbor záznam, pravidla níže a text poučení pro sbory schválil</strong> hlasováním per rollam ve Spojce uzavřeným 3. 12. 2026 (bod 2 usnesení: 9 hlasů pro z 11 členů VV, nikdo proti; záznam o hlasování je mezi dokumenty VV). Všechny lhůty hlídá noční údržba (<code>apps-script/Lhuty.gs</code>, od 7. 12. 2026); co by příští noc smazala, ukáže v tabulce menu OSH data → Lhůty výmazu: co by se smazalo (nanečisto).</p>
 <ol>
 <li class="otazka"><strong>Skeny podepsaných přihlášek</strong> (obsahují rodné číslo a adresu). Schváleno: smazat 1 rok po zápisu do evidence – originál na papíře má sbor, údaje jsou v evidencesdh.cz.</li>
 <li class="otazka"><strong>Řádky přihlášek v tabulce</strong> (bez rodného čísla). Schváleno: nepřijaté, zamítnuté a zrušené smazat po 1 roce; zapsané po 3 letech, kvůli dohledání odvodů okresu.</li>

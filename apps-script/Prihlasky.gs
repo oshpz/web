@@ -11,7 +11,8 @@
  * Osobní údaje: v tabulce jen jméno, datum narození, kategorie, kontakt a stav. Rodné číslo, adresa a údaje zákonného
  * zástupce jsou jen ve vyplněném PDF a v udaje.json ve složce Přihlášky/<sbor>/<ID>/ – na Můj disk účtu, pod kterým skript
  * běží (sdílený disk vidí všichni jeho členové), bez sdílení. Server ji čte jen pro roli Přihlášky a pro daný sbor.
- * Noční údržba (prhVymazat_) smaže udaje.json a PDF po lhůtě z Nastavení; sken zůstává jako doklad o podpisu.
+ * Noční údržba (prhVymazat_) smaže udaje.json a PDF po lhůtě z Nastavení; sken zůstává jako doklad o podpisu rok po zápisu,
+ * řádek 1 rok (nepřijato, zamítnuto, zrušeno) / 3 roky (zapsáno) – Lhuty.gs.
  * Do logu, Záznamu změn ani do e-mailů nikdy nejde rodné číslo ani adresa.
  */
 
@@ -958,11 +959,11 @@ function vlozitTestyPrihlasek() {
   try { SpreadsheetApp.getActive().toast(vysl.join(', '), 'Přihlášky', 10); } catch (e) {}
 }
 
-/** Test výmazu: dočasně posune „Stav od“ u zapsaných / stažených TEST přihlášek o 365 dní zpět a spustí výmaz. */
+/** Test výmazu: posune „Stav od“ u zapsaných / zrušených TEST přihlášek o 200 dní zpět a spustí výmaz údajů. */
 function testVymazuPrihlasek() {
   const sh = dataSs_().getSheetByName(LIST_PRIHLASKY), h = hlavicka_(sh), col = k => h.indexOf(k);
   const rng = sh.getRange(2, 1, sh.getLastRow() - 1, h.length), v = rng.getValues();
-  v.forEach(r => { if (/^TEST/.test(String(r[col('Jméno')])) && ['zapsáno', 'zamítnuto', 'zrušeno', 'staženo'].indexOf(r[col('Stav')]) >= 0) r[col('Stav od')] = new Date(Date.now() - 365 * 864e5); });
+  v.forEach(r => { if (/^TEST/.test(String(r[col('Jméno')])) && ['zapsáno', 'zamítnuto', 'zrušeno', 'staženo'].indexOf(r[col('Stav')]) >= 0) r[col('Stav od')] = new Date(Date.now() - 200 * 864e5); }); // méně než rok – řádky a skeny by jinak další noc smazal lhUdrzba_
   rng.setValues(v);
   console.log('Smazáno údajů u přihlášek: ' + prhVymazat_());
 }

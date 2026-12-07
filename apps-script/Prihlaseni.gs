@@ -445,12 +445,13 @@ function zaznam_(uzivatel, akce, po) {
 
 /* ---------- noční údržba ---------- */
 
-/** Každou noc ve 2:00: smaže prošlé relace a staré značky zpracovaných e-mailů, u přihlášek po lhůtě citlivé údaje, nepoužité lidi v seznamech sborů (po upozornění) a soupisky skončených ročníků (cleUdrzba_), upozorní na konec platnosti kvalifikací (skUdrzba_). */
+/** Každou noc ve 2:00: smaže prošlé relace a staré značky zpracovaných e-mailů, u přihlášek po lhůtě citlivé údaje, skeny a řádky, staré přestupy a žádosti sborů a nedoplněné žádosti uchazečů (lhUdrzba_, Lhuty.gs), nepoužité lidi v seznamech sborů (po upozornění) a soupisky skončených ročníků (cleUdrzba_), upozorní na konec platnosti kvalifikací (skUdrzba_). */
 function nocniUdrzba() {
   const p = PropertiesService.getScriptProperties(), vse = p.getProperties(), ted = Date.now();
   Object.keys(vse).filter(k => k.indexOf('s_') === 0).forEach(k => { try { if (JSON.parse(vse[k]).x < ted) p.deleteProperty(k); } catch (e) { p.deleteProperty(k); } });
   Object.keys(vse).filter(k => k.indexOf('prm_') === 0 && Number(vse[k]) < ted - 60 * 864e5).forEach(k => p.deleteProperty(k)); // zpracované e-maily s příspěvky
   try { const n = prhVymazat_(); if (n) console.log('Přihlášky: smazány údaje u ' + n); } catch (e) { console.error('Výmaz přihlášek: ' + e.message); }
+  try { const l = lhUdrzba_(); const n = Object.keys(l).map(k => k + ' ' + l[k].length).join(', '); if (/[1-9]/.test(n)) console.log('Lhůty výmazu (VV 3. 12. 2026): ' + n); } catch (e) { console.error('Lhůty výmazu: ' + e.message); }
   try { cleUdrzba_(); } catch (e) { console.error('Údržba lidí sborů a soupisek: ' + e.message); }
   try { skUdrzba_(); } catch (e) { console.error('Údržba školení a kvalifikací: ' + e.message); }
   try { const n = chUdrzba_(); if (n) console.log('Hlášení chyb: smazáno snímků ' + n); } catch (e) { console.error('Údržba hlášení chyb: ' + e.message); }

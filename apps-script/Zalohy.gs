@@ -76,9 +76,9 @@ function zalohovatTed() {
 
 /* ---------- G5: archiv záznamu změn ---------- */
 
-/** 1. den v měsíci: záznamy starší než 24 měsíců → tabulka „OSH záznam změn archiv“. Vrací počet přesunutých řádků. */
+/** 1. den v měsíci: záznamy starší než 24 měsíců → tabulka „OSH záznam změn archiv“; z archivu se po ZAZNAM_ARCHIV_LET (5) letech mažou (lhArchiv_, Lhuty.gs). Vrací počet přesunutých řádků. */
 function archivovatZaznam() {
-  try { return archivovatZaznam_(); }
+  try { const n = archivovatZaznam_(); try { lhArchiv_(); } catch (e) { console.error('Výmaz z archivu záznamu změn: ' + e.message); } return n; }
   catch (err) { hlasitChybu_('Archivace záznamu změn selhala', err); throw err; }
 }
 

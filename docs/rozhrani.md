@@ -447,8 +447,13 @@ Listy Evidence majetku jsou v samostatných tabulkách staré aplikace (sloupec 
 | `OKRES_UCET` | Prihlasky.gs |
 | `OZ_HLAVICKA` | Skoleni.gs |
 | `POJMENOVANI` | OSH-data-struktura.gs |
+| `PRESTUPY_VYMAZ_DNY` | OSH-data-struktura.gs |
+| `PRIHLASKY_DOPLNIT_DNY` | OSH-data-struktura.gs |
 | `PRIHLASKY_SLOZKA_ID` | Prihlasky.gs |
 | `PRIHLASKY_VYMAZ_OSTATNI_DNY` | Prihlasky.gs |
+| `PRIHLASKY_VYMAZ_RADEK_OSTATNI_DNY` | OSH-data-struktura.gs |
+| `PRIHLASKY_VYMAZ_RADEK_ZAPSANO_DNY` | OSH-data-struktura.gs |
+| `PRIHLASKY_VYMAZ_SKEN_DNY` | OSH-data-struktura.gs |
 | `PRIHLASKY_VYMAZ_ZAPSANO_DNY` | Prihlasky.gs |
 | `PRIHLASKY_ZAPNUTO` | Prihlasky.gs |
 | `PRIPOMINKY_DNY` | Posta.gs |
@@ -472,7 +477,9 @@ Listy Evidence majetku jsou v samostatných tabulkách staré aplikace (sloupec 
 | `TURNSTILE_SITEKEY` | API.gs |
 | `VV_POSTA_PRIMO` | VV.gs |
 | `WEB_URL` | API.gs |
+| `ZADOSTI_VYMAZ_DNY` | OSH-data-struktura.gs |
 | `ZALOHY_TYDNY` | Zalohy.gs |
+| `ZAZNAM_ARCHIV_LET` | OSH-data-struktura.gs |
 <!-- /GEN:nastaveni -->
 
 <!-- GEN:vlastnosti -->
@@ -496,7 +503,7 @@ Listy Evidence majetku jsou v samostatných tabulkách staré aplikace (sloupec 
 | Funkce | Kdy | Soubor | Účel |
 | --- | --- | --- | --- |
 | `importJoomla` | jednorázově (pokračování dávky) | ImportJoomla.gs |  |
-| `nocniUdrzba` | denně 2:00 | Prihlaseni.gs | Každou noc ve 2:00: smaže prošlé relace a staré značky zpracovaných e-mailů, u přihlášek po lhůtě citlivé údaje, nepoužité lidi v seznamech sborů (po upozornění) a soupisky skončen |
+| `nocniUdrzba` | denně 2:00 | Prihlaseni.gs | Každou noc ve 2:00: smaže prošlé relace a staré značky zpracovaných e-mailů, u přihlášek po lhůtě citlivé údaje, skeny a řádky, staré přestupy a žádosti sborů a nedoplněné žádosti  |
 | `kontrolaDokumentu` | každých 15 min | Dokumenty.gs | Spouští se každých 15 minut. |
 | `synchronizovatKalendar` | každou hodinu | Kalendar.gs | Celá synchronizace obou listů. |
 | `priUprave` | při úpravě tabulky | Kalendar.gs | Instalovaný spouštěč při úpravě tabulky. |

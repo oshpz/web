@@ -299,6 +299,13 @@ const NASTAVENI = [
   ['OKRES_UCET', '29331110/2010', 'Účet okresu pro odvody sborů (QR platba v portálu sboru, VS = registrační číslo sboru).'],
   ['PRIHLASKY_VYMAZ_ZAPSANO_DNY', '90', 'Za kolik dní po zápisu do evidence se smaže udaje.json a vyplněné PDF (sken zůstává).'],
   ['PRIHLASKY_VYMAZ_OSTATNI_DNY', '30', 'Totéž u zamítnutých a stažených přihlášek.'],
+  ['PRIHLASKY_DOPLNIT_DNY', '60', 'Za kolik dní se žádost uchazeče čekající na doplnění automaticky zruší (VV 3. 12. 2026). 0 = vypnuto.'],
+  ['PRIHLASKY_VYMAZ_SKEN_DNY', '365', 'Za kolik dní po zápisu do evidence se smaže sken podepsané přihlášky a celá její složka (VV 3. 12. 2026). 0 = vypnuto.'],
+  ['PRIHLASKY_VYMAZ_RADEK_OSTATNI_DNY', '365', 'Za kolik dní se smaže řádek nepřijaté, zamítnuté nebo zrušené přihlášky (VV 3. 12. 2026). 0 = vypnuto.'],
+  ['PRIHLASKY_VYMAZ_RADEK_ZAPSANO_DNY', '1095', 'Za kolik dní po zápisu se smaže řádek zapsané přihlášky – jen když odvod není dlužný (VV 3. 12. 2026). 0 = vypnuto.'],
+  ['PRESTUPY_VYMAZ_DNY', '90', 'Za kolik dní po provedení, zamítnutí nebo zrušení se smaže řádek přestupu i sken lístku (záznam o zpracování schválený VV 3. 12. 2026). 0 = vypnuto.'],
+  ['ZADOSTI_VYMAZ_DNY', '1095', 'Za kolik dní po akci se smaže žádost sboru i složka jejích příloh (VV 3. 12. 2026). 0 = vypnuto.'],
+  ['ZAZNAM_ARCHIV_LET', '5', 'Kolik let zůstávají záznamy v archivu záznamu změn (po 24 měsících v tabulce), pak se mažou (VV 3. 12. 2026). 0 = vypnuto.'],
   ['CHYBY_VYMAZ_DNY', '180', 'Hlášení chyb: za kolik dní noční údržba smaže přiložený snímek obrazovky (řádek hlášení zůstává).'],
   ['CLENOVE_VYMAZ_DNY', '730', 'B17: za kolik dní od posledního použití (soupiska, školení, úprava; jinak od přidání) noční údržba smaže záznam z listu Lidé sborů. Správcem údajů je sbor, lhůtu schvaluje VV.'],
   ['CLENOVE_UPOZORNIT_DNY', '30', 'B17: kolik dní před výmazem dostane sbor e-mail se jmény, která se smažou, pokud je nepoužije nebo neupraví.'],
@@ -344,6 +351,7 @@ function onOpen() {
       .addSeparator()
       .addItem('Zálohovat teď', 'zalohovatTed')
       .addItem('Záznam změn: archivovat starší než 24 měsíců', 'archivovatZaznamTed')
+      .addItem('Lhůty výmazu: co by se smazalo (nanečisto)', 'lhutyNanecisto')
       .addSeparator()
       .addItem('Přihlášky: doplnit registrační čísla sborů', 'doplnitRegistracniCisla')
       .addItem('Přihlášky: automatický test postupu a odvodů', 'testPrihlaskyOdvod')
