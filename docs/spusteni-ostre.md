@@ -51,7 +51,7 @@ Proč: člen sdíleného disku vidí všechno, co na něm je. Na VEŘEJNÉ je v�
 
 ## 3. Projekt Apps Script pod spojka@ (L1, B9.3)
 
-1. **Role pro skupiny:** v Admin konzoli (admin.google.com) jako admin@: **Účet → Role správců** → **Správce skupin** → *Přiřadit uživatele* → spojka@oshpz.cz. Je to potřeba pro členství skupin a pro provádění změn sborů.
+1. **Role pro skupiny:** v Admin konzoli (admin.google.com) jako admin@: **Účet → Role administrátorů** → **Administrátor skupin** (Groups Administrator) → v kartě *Administrátoři* **Přiřadit roli** → **Přiřadit uživatele** → napsat `spojka`, vybrat spojka@oshpz.cz → **Přiřadit roli**. (Účet byl 7. 12. 2026 přejmenován z aplikace@ – když ho hledání pod novým jménem nenajde, zkusit `aplikace` nebo počkat pár hodin.) Je to potřeba pro členství skupin a pro provádění změn sborů.
 2. Jako spojka@ otevřít https://script.google.com/home/usersettings → **Google Apps Script API: Zapnuto**.
 3. V ostré tabulce **Rozšíření → Apps Script** → přejmenovat projekt na **OSH data** → ⚙ **Nastavení projektu** → zkopírovat **ID skriptu**.
 4. **(Claude)** v `apps-script/` zkopírovat `.clasp.ostry.json.example` na `.clasp.ostry.json` a vložit ID skriptu (`deploymentId` zatím DOPLNIT); `clasp login -u spojka` – Claude pošle odkaz, otevřít ho v prohlížeči přihlášeném jako spojka@.
