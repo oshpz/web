@@ -193,6 +193,6 @@ Hlasování „Spojka a nový web OSH – rozhodnutí per rollam“ (podklady `d
 5. **Pravidla hlasování VV ve Spojce** (7 pro) – per rollam nadpoloviční většina všech členů VV, zasedání nadpoloviční většina přítomných (už tak běží, `vvKvorum_`).
 
 ## Čeká na okres (blokuje)
-- **R2** – VV rozhodl 3. 12. 2026; zbývá doplnit jména k rolím popsaným funkcí (starosta + člen VV, kancelář + zástupce…) a zapsat je do listu Uživatelé.
+- **R2 hotovo** (7. 12. 2026): role v listu Uživatelé (TEST) zkontrolovány proti usnesení – u každé role aspoň dva lidé, jeden stálý zapisovatel VV, 11 členů VV. Zbývá při přechodu na ostrý provoz (L1): role Správce pro Petru Myslínovou (v TESTu záměrně ne) a rozhodnout, zda Správce zůstane i Janě Mertové (usnesení ji nejmenuje).
 - **Pilot** – vybrat 2–3 sbory (správce s OORM a OORS). **Závodní panel (T3) odložen** (rozhodnutí správce 7. 12. 2026): v zimě není soutěž, vyzkouší se v roce 2027 před první soutěží; test soutěží teď nemá prioritu a spuštění (T4, L4) na něm nezávisí – VV o tom informovat při vyhodnocení pilotu (usnesení počítalo se soutěží v termínu pilotu).
 - **Kontrola rolí**: menu OSH data → Kontrola rolí (`kontrolaRoli`, `Prostredi.gs`) vypíše, kdo má jakou roli, a upozorní na role s méně než dvěma lidmi, neaktivní řádky s rolí, neznámé hodnoty a nesoulad počtu členů VV s listem Členové orgánů.
