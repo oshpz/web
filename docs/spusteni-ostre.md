@@ -22,9 +22,9 @@ Proč dva disky: člen sdíleného disku vidí všechno, co na něm je. Na VEŘE
 ## 2. Souběh na novy.oshpz.cz (L1)
 
 1. **(Claude)** `clasp login -u spojka` – pošle odkaz. **Michal** ho otevře na stejném Macu, zvolí **spojka@oshpz.cz** a povolí přístup.
-2. **(Claude)** `./nasadit.sh spustit --provest` – nahraje kód, založí nasazení serveru a repozitář `oshpz/web-ostry`. **Hotovo 22. 12. 2026**, server odpovídá v režimu OSTRY, data zatím prázdná.
-3. **Michal – token pro data webu:** github.com → Settings → Developer settings → **Fine-grained tokens → Generate new token** → Resource owner **oshpz**, *Only select repositories*: **web-ostry**, *Repository permissions → Contents: Read and write* → Generate → zkopírovat.
-4. **Michal – ostrá tabulka** (přihlášený jako spojka@, obnovit stránku F5):
+2. **(Claude)** `./nasadit.sh spustit --provest` – nahraje kód, založí nasazení serveru a repozitář `oshpz/web-ostry`. **Hotovo 22. 12. 2026**, server odpovídá v režimu OSTRY.
+3. **Hotovo 22. 12. 2026** (server zapsal `data/web.json` i `data/kalendar.ics`). **Michal – token pro data webu:** github.com → Settings → Developer settings → **Fine-grained tokens → Generate new token** → Resource owner **oshpz**, *Only select repositories*: **web-ostry**, *Repository permissions → Contents: Read and write* → Generate → zkopírovat.
+4. **Hotovo 22. 12. 2026** (převzato 72 sborů, 67 členů orgánů, 13 uživatelů, 20 akcí, 5 termínů, školení, kvalifikace a jednání VV; dokumenty a příspěvky zatím prázdné). **Michal – ostrá tabulka** (přihlášený jako spojka@, obnovit stránku F5):
    1. **OSH data → Ostrý provoz: 1. připravit** → povolit oprávnění (Pokročilé → Přejít na OSH data → Povolit). Skript se zeptá na `TURNSTILE_SECRET` a `GITHUB_TOKEN`, pokud chybí – uloží je jen do Vlastností skriptu.
    2. Projít list **Převod z testu**. Zaškrtnuté se převezme; u nezaškrtnutých je důvod. Hlavně řádky *Uživatelé* – kdo má mít v ostrém provozu přístup.
    3. **OSH data → Ostrý provoz: 2. převzít zaškrtnuté**. Na konci otevře list **Kontrola prostředí**.
