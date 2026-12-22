@@ -45,7 +45,7 @@ Natvrdo zapsané hodnoty: adresa `/exec` byla v `index.html` i v aplikaci. Teď 
 
 | | TEST | OSTRÝ |
 | --- | --- | --- |
-| `<meta name="robots" content="noindex">` | ano – vkládá ho `nasadit.sh` (značka `data-prostredi="test"`), ne ručně | ne – sestavení ho odstraní |
+| `<meta name="robots" content="noindex">` | ano – vkládá ho `nasadit.sh` (značka `data-prostredi="test"`), ne ručně | ne – sestavení ho odstraní; jen při souběhu na `novy.oshpz.cz` (dokud `webUrl` není `https://oshpz.cz`) ho nechá |
 | Proužek „Testovací verze“ nahoře | ano (kód je jen v `prostredi/test.config.js`, stránku posune dolů, nic nezakrývá) | ne – v ostrém sestavení ten kód vůbec není |
 | Web při výpadku serveru i kopie dat | vestavěná ukázka + hláška „zobrazuji vestavěnou ukázku“ | hláška „Aktuální údaje se teď nepodařilo načíst…“, žádné vymyšlené akce, termíny, zprávy ani dokumenty (archiv výsledků soutěží a seznam sborů zůstávají – jsou skutečné) |
 | Aplikace – „Vyzkoušet ukázku s vymyšlenými daty“ | ano | skryto (ani stará adresa `#prihlaska=` ukázku neotevře) |
@@ -58,8 +58,9 @@ Potřebuje Node.js (stejný jako pro clasp). Spouští se v kořeni repozitáře
 
 ```
 ./nasadit.sh test                          # test.oshpz.cz: config.js + hlavičky stránek, commit, git pull --rebase, git push
+./nasadit.sh spustit [--provest]           # spuštění ostrého: zjistí stav, s --provest udělá, co jde (docs/spusteni-ostre.md)
 ./nasadit.sh ostry --cname novy.oshpz.cz   # sestavení do ../web-ostry (klon oshpz/web-ostry), commit, push
-./nasadit.sh ostry                         # totéž s doménou oshpz.cz (výchozí)
+./nasadit.sh ostry                         # totéž s doménou z webUrl v ostry.config.js (výchozí)
 ./nasadit.sh ostry --nanecisto [složka]    # jen sestaví do složky a zkontroluje – nic necommituje (jde i s DOPLNIT)
 ./nasadit.sh server test                   # Apps Script TEST: kontrola kolizí a syntaxe .gs, clasp push, clasp deploy -i <ID>
 ./nasadit.sh server ostry                  # totéž do ostrého projektu účtem spojka@
@@ -72,7 +73,7 @@ Skript odmítne nasadit:
 - u `server`, když dva soubory `.gs` definují stejné jméno nebo má soubor syntaktickou chybu.
 
 **Kontrola sestavení** (vypíše se při každém běhu):
-- *ostrý:* bez `noindex`, bez testovacího proužku, bez `test.oshpz.cz`, bez adresy testovacího serveru a ID testovacího kalendáře, bez `DOPLNIT`, bez interních souborů;
+- *ostrý:* bez `noindex` (při souběhu na `novy.oshpz.cz` naopak s ním), bez testovacího proužku, bez `test.oshpz.cz`, bez adresy testovacího serveru a ID testovacího kalendáře, bez `DOPLNIT`, bez interních souborů;
 - *test:* `noindex` na všech stránkách.
 
 Do ostrého webu nejde:
