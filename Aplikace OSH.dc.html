@@ -3229,13 +3229,23 @@ class Component extends DCLogic {
     try { const m = decodeURIComponent(location.hash || '').match(/prihlaska=(.+)$/); if (m) hs = m[1]; } catch (e) {}
     try { const m = String(location.hash || '').match(/prispevek=([\w-]{1,40})/); if (m) { this._prOtevrit = m[1]; history.replaceState(null, '', location.pathname + location.search); } } catch (e) {}
     try { rel = JSON.parse(localStorage.getItem(this.KEY_REL)); } catch (e) {}
-    const base = { pub: this.newPub(hs || 'Kamenný Újezdec'), sbSet: null, prevTyp: 'Mladý hasič', okView: 'prehled', okSel: null, okFilter: 'ceka', okPozn: '', okErr: '',
-      sbView: 'prehled', wiz: null, pm: null, race: null, offline: false, queue: [], toast: null, busy: false, net: null, lg: { krok: 'email', email: '', kod: '', err: '', busy: false } };
+    const base = this.zakladStavu(hs || 'Kamenný Újezdec');
     if (!hs && rel && rel.token && rel.uzivatel) return Object.assign(base, this.liveState(rel.uzivatel), { mode: 'live', rel, net: { t: 'Načítám data…', nacita: true } }, this.posledni(rel.uzivatel),
       this._prOtevrit && this.smiPr(rel.uzivatel) ? { okView: 'prispevky', role: 'okres' } : this.stavZAdresy(rel.uzivatel) || {});
     if (!hs || this.OSTRY) return Object.assign(base, { mode: 'login', role: 'okres', sbor: 'Čisovice', d: this.seed() }); // stará ukázková přihláška (#prihlaska=) jen v TESTu
     return Object.assign(base, this.demoState(), { role: 'pub' });
   }
+  // Výchozí stav bez dat – při otevření stránky a po odhlášení (konecRelace)
+  zakladStavu(sbor) {
+    return { pub: this.newPub(sbor), sbSet: null, prevTyp: 'Mladý hasič', okView: 'prehled', okSel: null, okFilter: 'ceka', okPozn: '', okErr: '',
+      sbView: 'prehled', wiz: null, pm: null, race: null, offline: false, queue: [], toast: null, busy: false, net: null, lg: { krok: 'email', email: '', kod: '', err: '', busy: false } };
+  }
+  // Rozepsané formuláře a otevřené detaily jednoho sboru – při přepnutí na jiný sbor pryč (soupiska obsahuje jména a data narození)
+  bezSboru() {
+    return { sbSoD: null, sbSoTab: null, sbSoKat: null, sbSoQr: null, sbSouF: null, sbSoSel: null, vbF: null, clF: null, skP: null, msForm: null, msNavrh: [], msPozn: '', prhForm: null, prsForm: null, zmena: null, zadSbor: null, zform: null };
+  }
+  // Detail soutěže v portálu sboru je pro každý sbor jiný (vlastní soupiska) – klíč proto nese i sbor
+  soKlic(id) { return this.skupinaSboru(this.state.sbor) + '|' + id; }
   demoState() {
     let d = null;
     try { d = JSON.parse(localStorage.getItem(this.KEY)); } catch (e) {}
@@ -3352,7 +3362,8 @@ class Component extends DCLogic {
     if (c[0] === 'sbor' && u) {
       const x = (u.sbory || []).find(y => y.skupina === c[1]);
       if (!x) return null;
-      const p = { role: 'sbor', sbor: String(x.sbor || '').replace(/^SDH\s+/i, ''), sbView: /^[a-z]{3,20}$/.test(c[2] || '') ? c[2] : 'prehled', notifOpen: false };
+      const sbor = String(x.sbor || '').replace(/^SDH\s+/i, ''), jiny = this.state && this.state.sbor !== sbor; // při startu stránky stav ještě není
+      const p = Object.assign(jiny ? this.bezSboru() : {}, { role: 'sbor', sbor, sbView: /^[a-z]{3,20}$/.test(c[2] || '') ? c[2] : 'prehled', notifOpen: false });
       const [obr, dotaz] = String(c[2] || '').split('?');
       if (obr === 'soutez' || obr === 'souteze') {
         Object.assign(p, { sbView: 'prihlasky', sbSoD: obr === 'soutez' && /^[\w-]{1,40}$/.test(c[3] || '') ? c[3] : null, sbSoTab: null, sbSoKat: null, sbSoVse: false });
@@ -3405,7 +3416,7 @@ class Component extends DCLogic {
   api(akce, data) {
     // klic: oba pokusy mají stejný, server pak zápis neprovede dvakrát (viz OPAKOVATELNE v Prihlaseni.gs)
     const klic = (typeof crypto !== 'undefined' && crypto.randomUUID) ? crypto.randomUUID() : Date.now().toString(36) + '-' + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2);
-    const telo = JSON.stringify(Object.assign({ akce, klic, token: this.state.rel && this.state.rel.token }, data || {}));
+    const token = this.state.rel && this.state.rel.token, telo = JSON.stringify(Object.assign({ akce, klic, token }, data || {}));
     // Google občas doručí POST jako GET bez parametrů – pak přijde odpověď na „ping“ (má „verze“). Ta se bere jako výpadek, ne jako úspěch.
     // Apps Script občas odpověď zdrží o desítky sekund – po limitu se dotaz zruší a zopakuje (u zápisů bezpečně díky „klic“).
     const t0 = Date.now();
@@ -3418,6 +3429,8 @@ class Component extends DCLogic {
     return jednou().catch(() => new Promise(r => setTimeout(r, 1000)).then(jednou))
       .catch(() => { throw Object.assign(new Error(navigator.onLine === false ? 'Jste offline. Zkuste to po připojení.' : 'Server neodpovídá. Zkuste to za chvíli.'), { sit: true }); })
       .then(j => {
+        // odpověď pro toho, kdo se mezitím odhlásil – zahodit, ať ji neuvidí další přihlášený
+        if (token && token !== (this.state.rel && this.state.rel.token)) throw new Error('Nepřihlášen');
         if (j && j.odhlasen) { this.konecRelace('Přihlášení vypršelo. Přihlaste se znovu.'); throw new Error('Nepřihlášen'); }
         if (j && j._cas && j._cas.celkem >= 3000) this._casServeru = { kdy: Date.now(), text: j._cas.text }; // diagnostika pomalých zápisů (jen Správce)
         this._casy = [{ akce, kdy: Date.now(), ms: Date.now() - t0, server: j && j._cas ? j._cas.text : '' }].concat(this._casy || []).slice(0, 25); // Nastavení → Rychlost serveru
@@ -3443,9 +3456,10 @@ class Component extends DCLogic {
     try { if (location.hash) history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
     this._nacita = {};
     // data předchozího uživatele pryč (jinak by je viděl další přihlášený na stejném počítači)
-    this.setState({ mode: 'login', rel: null, net: null, busy: false, d: this.seed(), okView: 'prehled', okSel: null, kal: null, notifOpen: false, lg: { krok: 'email', email: '', kod: '', err: err || '', busy: false },
-      souhrn: null, dokNacteno: false, kalNacteno: false, zadOkres: null, zoSel: null, zoPril: null, mjd: null, mjForm: null, mjSel: null, prd: null, prEd: null, zmsb: null, zmSel: null, prhOk: null, prhSel: null, prhDet: {}, prhSb: null, prhForm: null, prhQr: null, prhChyba: '', prhNast: null,
-      zz: null, portal: null, zadSbor: null, zform: null, ms: null, navVice: false });
+    // – celý stav zpátky jako po čerstvém otevření přihlášení, ne výčet polí (nová obrazovka by se v něm snadno zapomněla)
+    const pryc = {}; Object.keys(this.state).forEach(k => { pryc[k] = undefined; });
+    this._sbSoDNacita = this._sbSoNacita = this._okViewMinule = this._prOtevrit = null;
+    this.setState(Object.assign(pryc, this.zakladStavu('Kamenný Újezdec'), { mode: 'login', role: 'okres', sbor: 'Čisovice', rel: null, d: this.seed(), lg: { krok: 'email', email: '', kod: '', err: err || '', busy: false } }));
   }
   smiDok(u) { const r = (u || {}).role || {}; return !!(r['Dokumenty'] || r['Správce']); }
   smiKal(u) { const r = (u || {}).role || {}; return !!(r['Termíny'] || r['Správce']); }
@@ -3535,8 +3549,8 @@ class Component extends DCLogic {
       this._vbNacita = true; setTimeout(() => { this._vbNacita = false; this.nactiVybaveniSbor(); }, 0);
     }
     // portál sboru: detail soutěže (i z adresy #sbor/<skupina>/soutez/<ID>)
-    if (s.mode === 'live' && s.role === 'sbor' && s.sbView === 'prihlasky' && s.sbSoD && !(s.sbSoDet || {})[s.sbSoD] && this._sbSoDNacita !== s.sbSoD) {
-      this._sbSoDNacita = s.sbSoD; const id = s.sbSoD; setTimeout(() => this.nactiSoutezSbor(id), 0);
+    if (s.mode === 'live' && s.role === 'sbor' && s.sbView === 'prihlasky' && s.sbSoD && !(s.sbSoDet || {})[this.soKlic(s.sbSoD)] && this._sbSoDNacita !== this.soKlic(s.sbSoD)) {
+      this._sbSoDNacita = this.soKlic(s.sbSoD); const id = s.sbSoD; setTimeout(() => this.nactiSoutezSbor(id), 0);
     }
     // pořadatel sborové soutěže: detail spravované soutěže (i po obnovení stránky)
     if (s.mode === 'live' && s.role === 'sbor' && s.sbView === 'prihlasky' && s.sbSoSel && !(s.soDet || {})[s.sbSoSel] && this._sbSoNacita !== s.sbSoSel) {
@@ -3792,10 +3806,10 @@ class Component extends DCLogic {
   nactiSoutezSbor(id) {
     const sk = this.skupinaSboru(this.state.sbor);
     if (!sk || !id) return;
-    const det = n => this.setState({ sbSoDet: Object.assign({}, this.state.sbSoDet, { [id]: n }) });
-    det(Object.assign({}, (this.state.sbSoDet || {})[id], { loading: true }));
+    const klic = this.soKlic(id), det = n => this.setState({ sbSoDet: Object.assign({}, this.state.sbSoDet, { [klic]: n }) });
+    det(Object.assign({}, (this.state.sbSoDet || {})[klic], { loading: true }));
     this.api('soutezSbor', { sbor: sk, id }).then(j => det({ loading: false, data: j.data }))
-      .catch(e => { det({ loading: false, chyba: e.message }); if (e.message !== 'Nepřihlášen') this.setState({ net: { t: e.message, chyba: true, sit: !!e.sit } }); });
+      .catch(e => { if (e.message === 'Nepřihlášen') return; det({ loading: false, chyba: e.message }); this.setState({ net: { t: e.message, chyba: true, sit: !!e.sit } }); });
   }
   nactiZmenySb() {
     this.setState({ zmsb: Object.assign({ data: [] }, this.state.zmsb, { loading: true }) });
@@ -6196,14 +6210,14 @@ class Component extends DCLogic {
     const setFil = patch => this.setState({ sbSoFil: Object.assign({}, FIL, patch), sbSoLimit: 20 });
     const sbVyber = SBS.data.filter(r => soFiltr(FIL, r) && (!FIL.nase || r.mojeN > 0 || r.poradam)), [sbNad, sbPro] = soPoradiSekci(sbVyber);
     const sbLimit = s.sbSoLimit || 20, sbVse = sbNad.concat(sbPro).slice(0, sbLimit);
-    const otevritSo = id => { this.setState({ sbSoD: id, sbSoTab: null, sbSoKat: null, sbSoNase: false, sbSoVse: false, sbSouF: null, sbSoQr: null }); if (!(this.state.sbSoDet || {})[id]) this.nactiSoutezSbor(id); window.scrollTo(0, 0); };
+    const otevritSo = id => { this.setState({ sbSoD: id, sbSoTab: null, sbSoKat: null, sbSoNase: false, sbSoVse: false, sbSouF: null, sbSoQr: null }); if (!(this.state.sbSoDet || {})[this.soKlic(id)]) this.nactiSoutezSbor(id); window.scrollTo(0, 0); };
     const sbRadek = r => { const t = sbStav(r), katy = r.kategorie || [];
       return { datum: sbDatum(r.od), typ: r.druh, nazev: r.nazev, stitky: [r.druh].concat(katy.slice(0, 4), katy.length > 4 ? ['+' + (katy.length - 4)] : []).map(x => ({ t: x })),
         misto: [r.misto, r.poradatel ? 'pořádá ' + r.poradatel : ''].filter(Boolean).join(' · '), stav: t[0], tagClass: t[1], go: () => otevritSo(r.id), aria: r.nazev + ', ' + sbDatum(r.od) + ', ' + t[0] }; };
     const sbSekce = [['Nadcházející', sbNad], ['Proběhlé', sbPro]].map(([nadpis, x]) => ({ nadpis: nadpis + ' (' + x.length + ')', rows: x.filter(r => sbVse.indexOf(r) >= 0).map(sbRadek) })).filter(x => x.rows.length);
     // detail
-    const SBDET = s.sbSoDet || {}, sbDid = s.sbSoD || null, SBX = sbDid ? SBDET[sbDid] : null, SD = SBX && SBX.data, sbZakl = sbDid ? SBS.data.find(x => x.id === sbDid) : null, SH = SD || sbZakl;
-    const prevzitSb = j => this.setState(Object.assign({ sbSou: { skupina: this.skupinaSboru(this.state.sbor), loading: false, data: j.data || [] } }, j.detail ? { sbSoDet: Object.assign({}, this.state.sbSoDet, { [j.detail.id]: { loading: false, data: j.detail } }) } : {}));
+    const SBDET = s.sbSoDet || {}, sbDid = s.sbSoD || null, SBX = sbDid ? SBDET[this.soKlic(sbDid)] : null, SD = SBX && SBX.data, sbZakl = sbDid ? SBS.data.find(x => x.id === sbDid) : null, SH = SD || sbZakl;
+    const prevzitSb = j => this.setState(Object.assign({ sbSou: { skupina: this.skupinaSboru(this.state.sbor), loading: false, data: j.data || [] } }, j.detail ? { sbSoDet: Object.assign({}, this.state.sbSoDet, { [this.soKlic(j.detail.id)]: { loading: false, data: j.detail } }) } : {}));
     // soupiska družstva (B17): výběr ze seznamu lidí sboru podle pravidel kategorie (soupiska.js – kopie Clenove.gs); položka nese vztah ke sboru, člověk mimo seznam = „zadáno ručně“
     const OSP = window.OSH_SOUPISKA, dCz = iso => (window.OSH_PRIHLASKA ? window.OSH_PRIHLASKA.datumCz(iso) : String(iso || ''));
     const CLSB = s.clSb && s.clSb.skupina === this.skupinaSboru(sb) ? s.clSb : null;
@@ -6316,7 +6330,7 @@ class Component extends DCLogic {
       maDalsi: sbNad.length + sbPro.length > sbLimit, dalsi: () => this.setState({ sbSoLimit: sbLimit + 20 }), tlDalsi: 'Další (' + Math.min(20, sbNad.length + sbPro.length - sbLimit) + ')',
       sp, f: SF ? { kat: SF.kat, druzstvo: SF.druzstvo, kontakt: SF.kontakt, popisek: /jednotliv/i.test(SF.kat) ? 'Závodník – jméno a příjmení' : 'Název družstva', maChybu: !!SF.chyba, chyba: SF.chyba || '', tl: s.busy && s.busyTl === 'soPrihlasit' ? 'Ukládám…' : SF.prihlaska ? 'Uložit' : 'Přihlásit',
         nadpis: SF.prihlaska ? 'Úprava přihlášky – ' + SF.druzstvo : 'Přihláška', jeUprava: !!SF.prihlaska,
-        onKat: async e => { const katNova = e.target.value; const f = this.state.sbSouF, r = ((this.state.sbSoDet || {})[f.id] || {}).data || {}; if ((f.soupiska || []).length && !(await this.potvrdit('Jiná kategorie má jiná pravidla – soupisku vyprázdnit a vybrat členy znovu?'))) return setSF({});
+        onKat: async e => { const katNova = e.target.value; const f = this.state.sbSouF, r = ((this.state.sbSoDet || {})[this.soKlic(f.id)] || {}).data || {}; if ((f.soupiska || []).length && !(await this.potvrdit('Jiná kategorie má jiná pravidla – soupisku vyprázdnit a vybrat členy znovu?'))) return setSF({});
           setSF(Object.assign({ kat: katNova, rucne: null, soupiska: [] }, f.auto || !String(f.druzstvo || '').trim() ? { druzstvo: sbNavrh(r, katNova), auto: true } : {})); },
         onDruzstvo: e => setSF({ druzstvo: e.target.value, auto: false }), onKontakt: e => setSF({ kontakt: e.target.value }), zavrit: () => this.setState({ sbSouF: null }),
         ulozit: () => { const f = this.state.sbSouF; if (!String(f.druzstvo || '').trim()) return setSF({ chyba: /jednotliv/i.test(f.kat) ? 'Vyplňte jméno a příjmení závodníka.' : 'Vyplňte název družstva.' });
@@ -6760,7 +6774,7 @@ class Component extends DCLogic {
     // přepínání okres / sbory přihlášeného (jen když má víc možností)
     const liveSbory = (U.sbory || []).map(x => String(x.sbor || '').replace(/^SDH\s+/i, ''));
     const liveOpts = (Object.keys(U.role || {}).length ? [{ k: 'okres', l: 'Okres' }] : []).concat(liveSbory.map(x => ({ k: x, l: 'SDH ' + x })));
-    const prepnoutNa = k => { this.setState(k === 'okres' ? { role: 'okres', notifOpen: false, navVice: false } : { role: 'sbor', sbor: k, sbView: 'prehled', wiz: null, pm: null, race: null, sbSet: null, notifOpen: false, navVice: false, zmena: null, zadSbor: null, zform: null });
+    const prepnoutNa = k => { this.setState(k === 'okres' ? { role: 'okres', notifOpen: false, navVice: false } : Object.assign(this.bezSboru(), { role: 'sbor', sbor: k, sbView: 'prehled', wiz: null, pm: null, race: null, sbSet: null, notifOpen: false, navVice: false }));
       if (k !== 'okres' && (!this.state.portal || this.state.portal.skupina !== this.skupinaSboru(k))) this.nactiPortal(k); };
     const okRole = live ? (U.role && U.role['Správce'] ? 'Správce' : Object.keys(U.role || {}).join(', ') || 'Okres') : 'Správce okresu';
     // společná navigace okresu a sboru (F6, F9) – data pro blok Navigace v šabloně

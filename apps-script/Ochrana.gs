@@ -39,6 +39,16 @@ function overitTurnstile_(token, akce) {
   return null;
 }
 
+/**
+ * Zápis pod společným zámkem skriptu. Řádek, který se mění, načtěte až uvnitř fn – mezi načtením a zápisem ho jinak může změnit nebo posunout někdo jiný.
+ * flush na začátku zahodí dřív načtené hodnoty, na konci zapíše změny dřív, než zámek dostane další. Nevnořovat (fn si zámek nesmí brát znovu).
+ */
+function seZamkem_(fn) {
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try { SpreadsheetApp.flush(); return fn(); }
+  finally { try { SpreadsheetApp.flush(); } finally { lock.releaseLock(); } }
+}
+
 function hostitel_(url) { const m = String(url || '').match(/^https?:\/\/([^\/:?#]+)/i); return m ? m[1] : ''; }
 
 /* ---------- limity ---------- */

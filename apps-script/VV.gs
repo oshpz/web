@@ -108,6 +108,11 @@ function apiVV_(req) {
   const a = req.akce;
   if (a === 'vvSeznam') return vvSeznam_(o, ja);
   if (a === 'vvUlozit') return vvUlozit_(o, ja, req);
+  // změny jednání: stav se čte až pod zámkem (jednání mezitím mohl uzavřít časovač nebo jiný člen); vvHlasovat a vvUzavrit si zámek berou samy
+  return ['vvPripominka', 'vvOtevrit', 'vvPodklad', 'vvStahnoutBod', 'vvVysledekZasedani', 'vvZrusit'].indexOf(a) >= 0 ? seZamkem_(() => vvAkce_(req, o, ja)) : vvAkce_(req, o, ja);
+}
+function vvAkce_(req, o, ja) {
+  const a = req.akce;
   const x = vvNacist_(String(req.id || ''));
   if (!x) return { ok: false, chyba: 'Jednání nenalezeno.' };
   const cl = vvClenove_(), j = vvJednaniJson_(x.t.obj(x.r), cl);
@@ -252,9 +257,12 @@ function vvHlasovat_(o, ja, x, j, req) {
   if (!klice.length || klice.length > 30) return { ok: false, chyba: 'Vyberte volbu.' };
   if (klice.some(k => VV_VOLBY.indexOf(hlasy[k]) < 0)) return { ok: false, chyba: 'Neplatná volba.' };
   const cl = cl0, ja2 = cl.find(c => c.email === volic);
-  const lock = LockService.getScriptLock(); lock.waitLock(20000);
-  let zmeneno = [];
-  try {
+  const zmeneno = [];
+  const chyba = seZamkem_(() => {
+    // znovu až pod zámkem: jednání mohlo být mezitím uzavřené nebo zrušené – hlas po uzavření by nebyl ve výsledku ani v záznamu
+    const xz = vvNacist_(j.id), jz = xz ? vvJednaniJson_(xz.t.obj(xz.r), cl) : null;
+    if (!jz || jz.stav !== 'otevřeno') return { ok: false, chyba: 'Hlasování už není otevřené' + (jz ? ' (' + jz.stav + ')' : '') + ' – hlas se nezapsal.' };
+    if (new Date(jz.termin) <= new Date()) return { ok: false, chyba: 'Termín hlasování už uplynul – hlas se nezapsal.' };
     const body = vvBody_(j.id), platne = vvPlatneHlasy_(j.id), th = vvTab_(VV_L_HLASY), ted = new Date(), nove = [];
     for (let i = 0; i < klice.length; i++) {
       const b = body.find(y => y.id === klice[i]);
@@ -268,7 +276,9 @@ function vvHlasovat_(o, ja, x, j, req) {
     }
     if (nove.length) th.sh.getRange(th.sh.getLastRow() + 1, 1, nove.length, th.h.length).setValues(nove);
     if (nove.length) zaznamZmeny_(o.email, VV_L_HLASY, j.id, 'vytvořeno', '', (zaJineho ? 'za ' + volic + ' (' + req.zpusob + '): ' : '') + zmeneno.join('; ').slice(0, 1000));
-  } finally { lock.releaseLock(); }
+    return null;
+  });
+  if (chyba) return chyba;
   if (zmeneno.length) { // potvrzení se souhrnem mých voleb
     const body = vvBody_(j.id), pl = vvPlatneHlasy_(j.id);
     vvPosta_(volic, 'Váš hlas: ' + j.nazev, (zaJineho ? vvJmeno_(cl, o.email) + ' zapsal/a do Spojky váš hlas (' + req.zpusob + '). Když nesouhlasí, změňte ho ve Spojce nebo odpovězte na tento e-mail. ' : 'Hlas je uložený. ') +

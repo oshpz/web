@@ -295,9 +295,7 @@ function apiPrestupy_(req) {
   if (req.akce === 'prestupyOkres') return okres ? { ok: true, data: vse().map(prsJson_).reverse() } : { ok: false, chyba: 'Přestupy vyřizuje role Přihlášky nebo Správce.' };
   if (req.akce === 'prestupRozhodnout') {
     if (!okres) return { ok: false, chyba: 'Přestupy vyřizuje role Přihlášky nebo Správce.' };
-    const x = prsRadek_(req.id); if (!x) return { ok: false, chyba: 'Přestup nenalezen.' };
-    const lock = LockService.getScriptLock(); lock.waitLock(20000);
-    try { return prsRozhodnout_(o, x, req); } finally { lock.releaseLock(); }
+    return seZamkem_(() => { const x = prsRadek_(req.id); return x ? prsRozhodnout_(o, x, req) : { ok: false, chyba: 'Přestup nenalezen.' }; });
   }
   if (req.akce === 'prestupPdf' || req.akce === 'prestupSkenStahnout') { // okres nebo sbor, kterého se přestup týká
     const x = prsRadek_(req.id); if (!x) return { ok: false, chyba: 'Přestup nenalezen.' };
@@ -314,18 +312,18 @@ function apiPrestupy_(req) {
     if (limit_('prestup-sbor', o.email, 30, 3600)) return { ok: false, chyba: 'Příliš mnoho přestupů za hodinu. Zkuste to později.' };
     return prsZalozit_(Object.assign({}, req.data || {}, { doJiny: false, doSbor: sk }), o.email, 'sbor', sk);
   }
-  const x = prsRadek_(req.id); if (!x) return { ok: false, chyba: 'Přestup nenalezen.' };
-  if (String(x.r['Z skupina']) !== sk && String(x.r['Do skupina']) !== sk) return { ok: false, chyba: 'Přestup se vašeho sboru netýká.' };
-  const lock = LockService.getScriptLock(); lock.waitLock(20000);
-  try {
+  // řádek se čte až pod zámkem – oba sbory můžou souhlas dávat naráz
+  return seZamkem_(() => {
+    const x = prsRadek_(req.id); if (!x) return { ok: false, chyba: 'Přestup nenalezen.' };
+    if (String(x.r['Z skupina']) !== sk && String(x.r['Do skupina']) !== sk) return { ok: false, chyba: 'Přestup se vašeho sboru netýká.' };
     if (req.akce === 'prestupSouhlas') return prsSouhlas_(o, x, sk, req.souhlas === true, req.duvod);
     if (req.akce === 'prestupSken') return prsSken_(o.email, x, req);
     if (req.akce === 'prestupZrusit') {
       if (String(x.r['Do skupina']) !== sk) return { ok: false, chyba: 'Žádost může zrušit přijímající sbor nebo žadatel.' };
       return prsZrusit_(o.email, x, 'přijímající sbor');
     }
-  } finally { lock.releaseLock(); }
-  return { ok: false, chyba: 'Neznámá akce' };
+    return { ok: false, chyba: 'Neznámá akce' };
+  });
 }
 
 /** Veřejná žádost z webu (bez přihlášení): Turnstile + limity. */
@@ -350,19 +348,20 @@ function prestupZadatel_(req) {
     const h = hlavicka_(sh), c = h.indexOf('Odkaz – otisk'), ot = otisk_('prs|' + k);
     const v = sh.getRange(2, c + 1, sh.getLastRow() - 1, 1).getValues(), i = v.findIndex(r => r[0] === ot);
     if (i < 0) return { ok: false, chyba: 'Odkaz neplatí. Použijte prosím odkaz z posledního e-mailu.' };
-    const x = prsRadek_(sh.getRange(i + 2, h.indexOf('ID') + 1).getValue());
-    if (limit_('prestup-odkaz', String(x.r['ID']), 60, 3600)) return { ok: false, chyba: 'Příliš mnoho pokusů. Zkuste to za hodinu.' };
-    const kdo = 'žadatel (' + normEmail_(x.r['E-mail']) + ')', krok = String(req.krok || 'stav');
-    if (krok === 'pdf') return prsPdf_(x);
-    const lock = LockService.getScriptLock(); lock.waitLock(20000);
-    try {
+    const id = sh.getRange(i + 2, h.indexOf('ID') + 1).getValue(), x0 = prsRadek_(id);
+    if (!x0) return { ok: false, chyba: 'Odkaz neplatí.' };
+    if (limit_('prestup-odkaz', String(id), 60, 3600)) return { ok: false, chyba: 'Příliš mnoho pokusů. Zkuste to za hodinu.' };
+    const kdo = 'žadatel (' + normEmail_(x0.r['E-mail']) + ')', krok = String(req.krok || 'stav');
+    if (krok === 'pdf') return prsPdf_(x0);
+    if (krok !== 'sken' && krok !== 'zrusit') return prsProZadatele_({ ok: true, data: prsJson_(x0.r) });
+    return seZamkem_(() => {
+      const x = prsRadek_(id); if (!x) return { ok: false, chyba: 'Odkaz neplatí.' };
       if (krok === 'sken') {
         if (x.r['Z skupina'] && x.r['Do skupina']) return { ok: false, chyba: 'Oba sbory jsou z okresu Praha-západ – souhlas dávají v aplikaci, sken není potřeba.' };
         return prsProZadatele_(prsSken_(kdo, x, req));
       }
-      if (krok === 'zrusit') return prsProZadatele_(prsZrusit_(kdo, x, 'žadatel'));
-    } finally { lock.releaseLock(); }
-    return prsProZadatele_({ ok: true, data: prsJson_(x.r) });
+      return prsProZadatele_(prsZrusit_(kdo, x, 'žadatel'));
+    });
   } catch (e) { console.error('Přestup – odkaz: ' + e.message); return { ok: false, chyba: 'Přestup se nepodařilo načíst. Zkuste to prosím znovu.' }; }
 }
 /** Pro žadatele jen to, co potřebuje (bez e-mailů členů výboru, kteří souhlasili). */

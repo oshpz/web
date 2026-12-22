@@ -1,6 +1,7 @@
 /**
  * B15 – import starých aktualit z Joomly do listu Příspěvky. Data připraví nastroje/joomla-migrace.mjs (zkušební běh, docs/migrace-aktualit.md).
  * ZATÍM NESPOUŠTĚT naostro – nejdřív kontrola reportu a vzorku v TESTu.
+ * Zapisuje pod zámkem a řádek vždy hledá podle ID (ijRadek_) – mezi načtením listu a zápisem ho mohl někdo posunout, smazat nebo upravit.
  *
  * Postup:
  *   1. Složku migrace/ z počítače (prispevky.json a media/) nahrát na Disk účtu, pod kterým skript běží (stačí Můj disk).
@@ -42,7 +43,7 @@ function importJoomla() {
     const i0 = podleUrl[c.puvodniUrl];
     if (i0 != null && String(t.v[i0][col('Poznámka')] || '') !== IJ_NEDOKONCENO) { preskoceno++; continue; }
     const v = ijClanek_(t, c, i0, dokumenty, media, zacatek);
-    if (v.novy) { novych++; podleUrl[c.puvodniUrl] = v.i; }
+    if (v.novy) novych++;
     if (v.hotovo) dokonceno++; else zbyva++;
   }
   prVycistitWeb_('');
@@ -53,22 +54,28 @@ function importJoomla() {
   return log.join('\n');
 }
 
-/** Jeden článek: řádek (nový nebo nedokončený), soubory do Příspěvky/<ID>, Přílohy, hlavní fotka. Vrací { i, novy, hotovo }. */
+/** Jeden článek: řádek (nový nebo nedokončený), soubory do Příspěvky/<ID>, Přílohy, hlavní fotka. Vrací { novy, hotovo }. */
 function ijClanek_(t, c, i0, dokumenty, media, zacatek) {
   const col = k => t.h.indexOf(k), ted = new Date(), novy = i0 == null;
-  const r = novy ? t.h.map(() => '') : t.v[i0].slice(), set = (k, v) => { if (col(k) >= 0) r[col(k)] = v; };
+  let r = novy ? t.h.map(() => '') : t.v[i0].slice(); const set = (k, v) => { if (col(k) >= 0) r[col(k)] = v; };
   if (novy) {
     const id = 'PJ' + c.puvodniId;
     set('ID', id); set('Titulek', String(c.Titulek || '').slice(0, 300)); set('Perex', String(c.Perex || '').slice(0, 500)); set('Text', prVycistitText_(c.Text).slice(0, PR_TEXT_MAX));
     set('Autor', String(c.Autor || '').slice(0, 100)); set('Zdroj', 'joomla'); set('Stav', 'zveřejněno'); set('Pro koho', 'veřejnost');
     set('Zveřejněno', c['Zveřejněno'] ? new Date(c['Zveřejněno']) : ''); set('Štítky', String(c['Štítky'] || '')); set('Připnout', 'NE');
-    set('Adresa', ijVolnaAdresa_(t, c.Adresa, c['Zveřejněno'])); set('Původní adresa', c.puvodniUrl);
-    set('Odkaz', (nastaveniWeb_('WEB_URL') || '') + '/?clanek=' + r[col('Adresa')]);
+    set('Původní adresa', c.puvodniUrl);
     set('Vytvořeno', ted); set('Vytvořil', 'import Joomla'); set('Upraveno', ted); set('Upravil', 'import Joomla'); set('Poznámka', IJ_NEDOKONCENO);
-    prZapsat_(t, -1, r); t.v.push(r);
-    zaznamZmeny_('import Joomla', LIST_PRISPEVKY, String(r[col('ID')]), 'vytvořeno', '', 'z ' + c.puvodniUrl);
+    const zalozeno = seZamkem_(() => {
+      if (ijRadek_(t, id)) return false; // založil ho mezitím jiný běh importu
+      set('Adresa', ijVolnaAdresa_(t, c.Adresa, c['Zveřejněno']));
+      set('Odkaz', (nastaveniWeb_('WEB_URL') || '') + '/?clanek=' + r[col('Adresa')]);
+      prZapsat_(t, -1, r);
+      zaznamZmeny_('import Joomla', LIST_PRISPEVKY, id, 'vytvořeno', '', 'z ' + c.puvodniUrl);
+      return true;
+    });
+    if (!zalozeno) { console.warn('Článek ' + id + ' už v listu je – přeskočeno.'); return { novy: false, hotovo: true }; }
   }
-  const i = novy ? t.v.length - 1 : i0, id = String(r[col('ID')]);
+  const id = String(r[col('ID')]);
   const slozka = prSlozka_(id, r, t), uz = {};
   const it = slozka.getFiles(); while (it.hasNext()) { const f = it.next(); uz[f.getName()] = f; }
   const zdroj = ijPodslozka_(media, String(c.puvodniId), true), soubory = [];
@@ -89,18 +96,34 @@ function ijClanek_(t, c, i0, dokumenty, media, zacatek) {
     const druh = (c.fotky || []).indexOf(x) >= 0 ? 'foto' : 'priloha', dok = druh === 'priloha' && x.md5 ? dokumenty[x.md5] : null;
     if (dok) soubory.push({ t: 'dokument', id: dok.id, n: dok.n, u: dok.u }); else nahrat(x, druh);
   }
-  set('Přílohy', JSON.stringify(soubory));
-  set('Hlavní fotka – ID', (soubory.find(x => x.t === 'foto') || {}).id || '');
-  if (hotovo) set('Poznámka', '');
-  set('Upraveno', new Date()); set('Upravil', 'import Joomla');
-  prZapsat_(t, i, r); t.v[i] = r;
-  return { i: i, novy: novy, hotovo: hotovo };
+  // soubory se nahrávají i minuty – zapsat jen sloupce importu do řádku, jak je v listu teď (text, stav a ostatní mohl mezitím někdo upravit)
+  const slozkaUrl = r[col('Fotky – složka')];
+  const ulozeno = seZamkem_(() => {
+    const n = ijRadek_(t, id); if (!n) return false;
+    r = t.sh.getRange(n, 1, 1, t.h.length).getValues()[0];
+    if (!r[col('Fotky – složka')]) set('Fotky – složka', slozkaUrl);
+    set('Přílohy', JSON.stringify(soubory));
+    set('Hlavní fotka – ID', (soubory.find(x => x.t === 'foto') || {}).id || '');
+    if (hotovo) set('Poznámka', '');
+    set('Upraveno', new Date()); set('Upravil', 'import Joomla');
+    prZapsat_(t, n - 2, r);
+    return true;
+  });
+  if (!ulozeno) console.warn('Článek ' + id + ' mezitím z listu zmizel – soubory zůstaly ve složce Příspěvky/' + id + '.');
+  return { novy: novy, hotovo: hotovo || !ulozeno };
+}
+
+/** Číslo řádku příspěvku podle ID, čtené teď z listu (0 = není tam). */
+function ijRadek_(t, id) {
+  const n = t.sh.getLastRow() - 1; if (n < 1) return 0;
+  const i = t.sh.getRange(2, t.h.indexOf('ID') + 1, n, 1).getValues().findIndex(r => String(r[0]) === id);
+  return i < 0 ? 0 : i + 2;
 }
 
 /** Adresa z přípravy; když ji mezitím obsadil jiný příspěvek, přidá rok a pak -2, -3… */
 function ijVolnaAdresa_(t, adresa, datum) {
-  const col = k => t.h.indexOf(k), obsazene = {};
-  t.v.forEach(r => { obsazene[String(r[col('Adresa')] || '')] = true; });
+  const obsazene = {}, n0 = t.sh.getLastRow() - 1;
+  if (n0 > 0) t.sh.getRange(2, t.h.indexOf('Adresa') + 1, n0, 1).getValues().forEach(r => { obsazene[String(r[0] || '')] = true; }); // čerstvě z listu, ne ze staré kopie
   let a = String(adresa || 'prispevek');
   if (obsazene[a] && datum) a = a + '-' + String(datum).slice(0, 4);
   const z = a; let n = 2;

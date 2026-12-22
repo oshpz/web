@@ -273,10 +273,11 @@ function apiPrihlasky_(req) {
     if (req.akce === 'prihlaskyOkres') return { ok: true, data: radky_(LIST_PRIHLASKY).filter(r => r['ID']).map(prhJson_).reverse() };
     if (req.akce === 'prihlaskyExport') return prhExport_(o);
     if (req.akce === 'prihlaskyOdvod') return prhOdvod_(o, req);
-    const x = prhRadek_(req.id); if (!x) return { ok: false, chyba: 'Přihláška nenalezena.' };
-    if (req.akce === 'prihlaskaDetail') return prhDetail_(x);
-    if (req.akce === 'prihlaskaRozhodnout') return prhRozhodnout_(o, x, req);
-    if (req.akce === 'prihlaskaZapsano') return prhZapsano_(o, x, req);
+    if (req.akce === 'prihlaskaDetail') { const x = prhRadek_(req.id); return x ? prhDetail_(x) : { ok: false, chyba: 'Přihláška nenalezena.' }; }
+    return seZamkem_(() => {
+      const x = prhRadek_(req.id); if (!x) return { ok: false, chyba: 'Přihláška nenalezena.' };
+      return req.akce === 'prihlaskaRozhodnout' ? prhRozhodnout_(o, x, req) : prhZapsano_(o, x, req);
+    });
   }
   // soubory: okres (role) nebo sbor, kterému přihláška patří
   if (req.akce === 'prihlaskaPdf' || req.akce === 'prihlaskaSkenNahled' || req.akce === 'prihlaskaFotka') {
@@ -302,15 +303,18 @@ function apiPrihlasky_(req) {
     if (limit_('prihlaska-sbor', o.email, 30, 3600)) return { ok: false, chyba: 'Příliš mnoho přihlášek za hodinu. Zkuste to později.' };
     return prhZalozit_(req.data || {}, s, o.email, 'sbor');
   }
-  const x = prhRadek_(req.id); if (!x) return { ok: false, chyba: 'Přihláška nenalezena.' };
-  if (String(x.r['Skupina']) !== sk) return { ok: false, chyba: 'Přihláška patří jinému sboru.' };
-  if (req.akce === 'prihlaskaSken') return prhSken_(o, x, req);
-  if (req.akce === 'prihlaskaPosoudit') return prhPosoudit_(o, x, req);
-  if (req.akce === 'prihlaskaFotkaNahrat') return prhFotka_(o, x, req);
-  if (req.akce === 'prihlaskaPredat') return prhPredat_(o, x);
-  if (req.akce === 'prihlaskaZaplaceno') return prhZaplaceno_(o, x, req);
-  if (req.akce === 'prihlaskaStahnout') return prhKonec_(o, x, 'zrušeno', PRH_STAVY_STAHNOUT, '');
-  return { ok: false, chyba: 'Neznámá akce' };
+  // řádek se čte až pod zámkem – sbor, okres i uchazeč můžou přihlášku měnit naráz
+  return seZamkem_(() => {
+    const x = prhRadek_(req.id); if (!x) return { ok: false, chyba: 'Přihláška nenalezena.' };
+    if (String(x.r['Skupina']) !== sk) return { ok: false, chyba: 'Přihláška patří jinému sboru.' };
+    if (req.akce === 'prihlaskaSken') return prhSken_(o, x, req);
+    if (req.akce === 'prihlaskaPosoudit') return prhPosoudit_(o, x, req);
+    if (req.akce === 'prihlaskaFotkaNahrat') return prhFotka_(o, x, req);
+    if (req.akce === 'prihlaskaPredat') return prhPredat_(o, x);
+    if (req.akce === 'prihlaskaZaplaceno') return prhZaplaceno_(o, x, req);
+    if (req.akce === 'prihlaskaStahnout') return prhKonec_(o, x, 'zrušeno', PRH_STAVY_STAHNOUT, '');
+    return { ok: false, chyba: 'Neznámá akce' };
+  });
 }
 
 /** Sbor si sám nastaví výši příspěvků a výchozí „sportovec“ u MH a dospělých (vnitřní nastavení sboru – okres to neschvaluje). Prázdná částka = výchozí z Nastavení. */
@@ -516,6 +520,10 @@ function prihlaskaUchazec_(req) {
   const x = prhPodleOdkazu_(req.k);
   if (!x) return { ok: false, chyba: 'Odkaz neplatí. Použijte prosím odkaz z posledního e-mailu, nebo se ozvěte sboru.' };
   if (limit_('prihlaska-odkaz', String(x.r['ID']), 60, 3600)) return { ok: false, chyba: 'Příliš mnoho pokusů. Zkuste to za hodinu.' };
+  if (req.krok !== 'sken' && req.krok !== 'doplnit') return prhUchazecKrok_(req, x);
+  return seZamkem_(() => { const y = prhPodleOdkazu_(req.k); return y ? prhUchazecKrok_(req, y) : { ok: false, chyba: 'Odkaz neplatí. Ozvěte se prosím sboru.' }; }); // zápis: řádek znovu až pod zámkem
+}
+function prhUchazecKrok_(req, x) {
   const r = x.r, krok = String(req.krok || 'stav'), stav = r['Stav'], kdo = 'uchazeč (' + normEmail_(r['E-mail']) + ')';
   const sb = prhSbor_(r['Skupina']) || { ucet: '', nastaveni: {} };
   if (krok === 'stav') {
@@ -706,8 +714,10 @@ function prhExport_(o) {
 
 /* ---------- noční výmaz údajů po lhůtě ---------- */
 
-/** udaje.json, vyplněné PDF a fotku smaže: zapsáno po PRIHLASKY_VYMAZ_ZAPSANO_DNY (90), zamítnuto / zrušeno po PRIHLASKY_VYMAZ_OSTATNI_DNY (30). Sken zůstává. */
-function prhVymazat_() {
+/** udaje.json, vyplněné PDF a fotku smaže: zapsáno po PRIHLASKY_VYMAZ_ZAPSANO_DNY (90), zamítnuto / zrušeno po PRIHLASKY_VYMAZ_OSTATNI_DNY (30). Sken zůstává.
+ *  Hotové je to, jen když se smazalo všechno – jinak se přihláška zkusí znovu další noc (lhSoubor… v Lhuty.gs). */
+function prhVymazat_() { return seZamkem_(prhVymazatRadky_); }
+function prhVymazatRadky_() {
   const sh = dataSs_().getSheetByName(LIST_PRIHLASKY); if (!sh || sh.getLastRow() < 2) return 0;
   const h = hlavicka_(sh), col = k => h.indexOf(k), rng = sh.getRange(2, 1, sh.getLastRow() - 1, h.length), v = rng.getValues();
   const dZap = Number(nastaveniWeb_('PRIHLASKY_VYMAZ_ZAPSANO_DNY') || 90), dOst = Number(nastaveniWeb_('PRIHLASKY_VYMAZ_OSTATNI_DNY') || 30), ted = Date.now();
@@ -717,9 +727,8 @@ function prhVymazat_() {
     if (r[col('Údaje smazány')] || !(od instanceof Date)) return;
     const lhuta = stav === 'zapsáno' ? dZap : (stav === 'zamítnuto' || stav === 'zrušeno' || stav === 'staženo' || stav === 'nepřijato') ? dOst : null;
     if (lhuta == null || ted - od.getTime() < lhuta * 864e5) return;
-    ['udaje.json'].forEach(nm => { const f = prhSouborVeSlozce_(r[col('Složka – ID')], nm); if (f) f.setTrashed(true); });
-    if (r[col('PDF – ID')]) { try { DriveApp.getFileById(r[col('PDF – ID')]).setTrashed(true); } catch (e) {} }
-    if (col('Fotka – ID') >= 0 && r[col('Fotka – ID')]) { try { DriveApp.getFileById(r[col('Fotka – ID')]).setTrashed(true); } catch (e) {} }
+    const smazano = [lhVeSlozceDoKose_(r[col('Složka – ID')], 'udaje.json'), lhSouborDoKose_(r[col('PDF – ID')]), lhSouborDoKose_(col('Fotka – ID') >= 0 ? r[col('Fotka – ID')] : '')];
+    if (smazano.indexOf(false) >= 0) { lhNepovedlo_(LIST_PRIHLASKY, r[col('ID')]); return; }
     r[col('Údaje smazány')] = new Date();
     zaznamZmeny_('noční údržba', LIST_PRIHLASKY, r[col('ID')], 'upraveno', stav, 'údaje, PDF a fotka smazány po ' + lhuta + ' dnech (sken zůstává)');
     n++;

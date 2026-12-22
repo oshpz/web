@@ -6,7 +6,7 @@
  * Token se ukládá jen jako otisk (SHA-256); platí 30 dní, pro role, které zveřejňují, 7 dní.
  */
 
-const KOD_PLATNOST_S = 600, KOD_POKUSU = 5, KODU_ZA_HODINU = 5, KODU_CELKEM_ZA_10_MIN = 30, BLOKACE_S = 900; // limity F3
+const KOD_PLATNOST_S = 600, KOD_POKUSU = 5, KODU_ZA_HODINU = 5, KODU_CELKEM_ZA_10_MIN = 300, BLOKACE_S = 900; // limity F3
 const RELACE_DNY = 30, RELACE_DNY_ZVEREJNOVANI = 7;
 const ROLE_SLOUPCE = ['Dokumenty', 'Termíny', 'Akce', 'Soutěže', 'Majetek', 'Přihlášky', 'Příspěvky', 'Sbory', 'Školení', 'VV', 'Správce'];
 
@@ -341,7 +341,7 @@ function poslatKod_(email, turnstile) {
   const ts = overitTurnstile_(turnstile, 'kod');
   if (ts) return { ok: false, chyba: ts };
   if (blokovan_(email)) return { ok: false, chyba: 'Po několika chybných kódech je přihlášení na 15 minut zablokované. Zkuste to později.' };
-  // limity (F3): 5 žádostí na e-mail za hodinu, 30 na celý web za 10 minut
+  // limity (F3): 5 žádostí na e-mail za hodinu, 300 na celý web za 10 minut (do 22. 12. 2026 jen 30 – při pozvání všech 71 sborů by se lidé nepřihlásili)
   if (limit_('kod-web', 'web', KODU_CELKEM_ZA_10_MIN, 600)) return { ok: false, chyba: 'Služba je teď přetížená. Zkuste to za 10 minut.' };
   if (limit_('kod-email', email, KODU_ZA_HODINU, 3600)) return { ok: false, chyba: 'Příliš mnoho žádostí o kód. Zkuste to za hodinu.' };
   const c = CacheService.getScriptCache(), ke = otisk_(email); // klíč mezipaměti z otisku – libovolně dlouhý e-mail ho nerozbije

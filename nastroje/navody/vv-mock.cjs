@@ -21,7 +21,7 @@ const folder = () => ({ getId: () => 'F' + (++fid), getFoldersByName: () => ({ h
   createFile: b => { const id = 'S' + Object.keys(soubory).length; soubory[id] = b; return { getId: () => id, getName: () => b.name, makeCopy: () => {} }; } });
 const PDF = Buffer.from('%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj 2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj 3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF');
 const ctx = { console, Date, Math, JSON, Object, Array, String, Number, RegExp, isNaN, encodeURIComponent,
-  SpreadsheetApp: { openById: () => ({ getSheetByName: n => listy[n] || null }), getActive: () => ({ toast() {} }) },
+  SpreadsheetApp: { flush() {}, openById: () => ({ getSheetByName: n => listy[n] || null }), getActive: () => ({ toast() {} }) },
   PropertiesService: { getScriptProperties: () => ({ getProperty: () => 'X' }) }, CacheService: { getScriptCache: () => ({ get: () => null, put() {}, remove() {}, removeAll() {} }) },
   LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) },
   Utilities: { formatDate: d => new Date(d).toISOString().slice(0, 16), base64Decode: s => Buffer.from(s, 'base64'), base64Encode: b => Buffer.from(b).toString('base64'),
