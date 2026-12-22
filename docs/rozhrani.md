@@ -35,7 +35,7 @@ Stav 25. 10. 2026. Popisuje, jak web (`index.html`), aplikace (`Aplikace OSH.dc.
 - **Kód na e-mail** (bez hesla): `kod` → 6místný kód platný 10 minut → `overit` vrátí `token`.
   - Limity:
     - 5 kódů na e-mail za hodinu,
-    - 30 kódů na celý web za 10 minut,
+    - 300 kódů na celý web za 10 minut,
     - po 5 chybných kódech blokace 15 minut.
   - Před odesláním kódu se ověřuje Cloudflare Turnstile:
     - veřejný klíč (sitekey) je v Nastavení `TURNSTILE_SITEKEY`,
