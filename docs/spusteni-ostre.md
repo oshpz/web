@@ -22,7 +22,7 @@ Proč dva disky: člen sdíleného disku vidí všechno, co na něm je. Na VEŘE
 ## 2. Souběh na novy.oshpz.cz (L1)
 
 1. **(Claude)** `clasp login -u spojka` – pošle odkaz. **Michal** ho otevře na stejném Macu, zvolí **spojka@oshpz.cz** a povolí přístup.
-2. **(Claude)** `./nasadit.sh spustit --provest` – nahraje kód, založí nasazení serveru a repozitář `oshpz/web-ostry`.
+2. **(Claude)** `./nasadit.sh spustit --provest` – nahraje kód, založí nasazení serveru a repozitář `oshpz/web-ostry`. **Hotovo 22. 12. 2026**, server odpovídá v režimu OSTRY, data zatím prázdná.
 3. **Michal – token pro data webu:** github.com → Settings → Developer settings → **Fine-grained tokens → Generate new token** → Resource owner **oshpz**, *Only select repositories*: **web-ostry**, *Repository permissions → Contents: Read and write* → Generate → zkopírovat.
 4. **Michal – ostrá tabulka** (přihlášený jako spojka@, obnovit stránku F5):
    1. **OSH data → Ostrý provoz: 1. připravit** → povolit oprávnění (Pokročilé → Přejít na OSH data → Povolit). Skript se zeptá na `TURNSTILE_SECRET` a `GITHUB_TOKEN`, pokud chybí – uloží je jen do Vlastností skriptu.
