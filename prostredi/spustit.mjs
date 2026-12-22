@@ -5,8 +5,9 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import dns from 'node:dns/promises';
 import fs from 'node:fs';
 import path from 'node:path';
+import { najdiUcet } from './clasp-ucet.mjs';
 
-const REPO = 'oshpz/web-ostry', OSTRA_DOMENA = 'oshpz.cz', UCTY_SPOJKA = ['spojka@oshpz.cz', 'aplikace@oshpz.cz'];
+const REPO = 'oshpz/web-ostry', OSTRA_DOMENA = 'oshpz.cz';
 const PAGES_A = ['185.199.108.153', '185.199.109.153', '185.199.110.153', '185.199.111.153'];
 
 /** Úprava ostry.config.js: jen zadané klíče, zbytek souboru (komentáře) zůstane. */
@@ -55,15 +56,14 @@ export async function spustit(o, KOREN) {
 
   // 2) Apps Script pod účtem spojka@ – pod jiným účtem by aplikace běžela a posílala poštu za něj
   if (!fs.existsSync(soubory.clasp)) { zapis('CHYBA', 'apps-script/.clasp.ostry.json', 'chybí – zkopírujte .clasp.ostry.json.example a doplňte ID skriptu'); return konec(); }
-  const ucet = claspCfg().ucet || 'spojka', prihlasen = () => (json(cti('clasp', ['-u', ucet, '--json', 'show-authorized-user']).out) || {}).email || '';
-  let email = prihlasen();
-  if (!email && provest && process.stdout.isTTY) { console.log('Přihlášení vypršelo – v prohlížeči zvolte účet spojka@oshpz.cz.'); spawnSync('clasp', ['login', '-u', ucet], { cwd: path.join(KOREN, 'apps-script'), stdio: 'inherit' }); email = prihlasen(); }
+  let ucet = najdiUcet('ostry', KOREN);
+  if (!ucet.args && provest && process.stdout.isTTY) { console.log('Přihlášení vypršelo – v prohlížeči zvolte účet spojka@oshpz.cz.'); spawnSync('clasp', ['login', '-u', 'spojka'], { cwd: path.join(KOREN, 'apps-script'), stdio: 'inherit' }); ucet = najdiUcet('ostry', KOREN); }
   let nasazeni = '';
-  if (!UCTY_SPOJKA.includes(email)) {
-    potrebaRucne('Přihlášení clasp jako spojka@' + (email ? ' (teď je přihlášený jiný účet: ' + email + ')' : ''), ['V Terminálu ve složce apps-script/: clasp login -u ' + ucet, 'V prohlížeči zvolit spojka@oshpz.cz a povolit přístup.']);
+  if (!ucet.args) {
+    potrebaRucne('Přihlášení clasp jako spojka@' + (ucet.prihlaseni.length ? ' (teď je přihlášeno: ' + ucet.prihlaseni.join(', ') + ')' : ''), ['V Terminálu ve složce apps-script/: clasp login -u spojka', 'V prohlížeči zvolit spojka@oshpz.cz a povolit přístup.']);
   } else {
-    zapis('OK', 'Účet Apps Script', email);
-    const c = claspCfg(), r = cti('clasp', ['-u', ucet, '-P', soubory.clasp, '--json', 'list-deployments'], path.join(KOREN, 'apps-script'));
+    zapis('OK', 'Účet Apps Script', ucet.email);
+    const c = claspCfg(), r = cti('clasp', [...ucet.args, '-P', soubory.clasp, '--json', 'list-deployments'], path.join(KOREN, 'apps-script'));
     if (!r.ok) { zapis('CHYBA', 'Projekt Apps Script', (r.err || r.out).slice(0, 200)); return konec(); }
     const seznam = json(r.out) || [];
     if (/DOPLNIT/.test(c.deploymentId || 'DOPLNIT')) {
@@ -144,14 +144,15 @@ export async function spustit(o, KOREN) {
 
   // 9) přepnutí: skript skupin a kontaktů musí psát do ostré tabulky, jinak by změny kontaktů končily v testu
   if (domena === OSTRA_DOMENA) {
-    const tab = claspCfg().tabulkaId, t = fs.readFileSync(soubory.kontakty, 'utf8');
+    const spravce = najdiUcet('test', KOREN), tab = claspCfg().tabulkaId, t = fs.readFileSync(soubory.kontakty, 'utf8');
     if (!tab) zapis('CHYBA', 'Skript skupin', 'v .clasp.ostry.json chybí tabulkaId (ID ostré tabulky)');
     else {
       const n = t.replace(/(OSH_DATA_ID: ')[^']*('.*)/, (m, a, z) => a + tab + z.replace('OSH data TEST', 'OSH data')).replace(/(ARES_URL: 'https:\/\/)[^/]*/, (m, a) => a + domena);
       if (n === t) zapis('OK', 'Skript skupin', 'píše do ostré tabulky');
       else if (!provest) zapis('UDĚLÁM', 'Skript skupin', 'přesměruje na ostrou tabulku (účet admin@)');
       else if (!dnsOk) zapis('ČEKÁ', 'Skript skupin', 'po přepnutí DNS');
-      else { fs.writeFileSync(soubory.kontakty, n); vlastni.push('skupiny-script/Kontakty.gs'); commit('Ostrý provoz: skript skupin a kontaktů pracuje s ostrou tabulkou'); delej('clasp', ['push', '-f'], path.join(KOREN, 'skupiny-script')); zapis('HOTOVO', 'Skript skupin'); }
+      else if (!spravce.args) potrebaRucne('Přihlášení clasp jako admin@ (skript skupin)', ['V Terminálu ve složce apps-script/: clasp login', 'V prohlížeči zvolit admin@oshpz.cz a povolit přístup.']);
+      else { fs.writeFileSync(soubory.kontakty, n); vlastni.push('skupiny-script/Kontakty.gs'); commit('Ostrý provoz: skript skupin a kontaktů pracuje s ostrou tabulkou'); delej('clasp', [...spravce.args, 'push', '-f'], path.join(KOREN, 'skupiny-script')); zapis('HOTOVO', 'Skript skupin'); }
     }
   }
 

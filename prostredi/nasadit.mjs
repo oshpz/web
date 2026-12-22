@@ -1,5 +1,6 @@
 // Sestavení a nasazení prostředí TEST / OSTRY (L0). Spouští se přes ./nasadit.sh – popis v docs/prostredi.md.
 // Bez závislostí (jen Node.js 18+): git a clasp se volají jako příkazy.
+import { najdiUcet, UCTY } from './clasp-ucet.mjs';
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -278,10 +279,11 @@ function server(prostredi, zalozit) {
     if (e.status === 2) konec('Rozhraní nesedí – nenasazuji:\n' + vypis);
     info('Upozornění: docs/rozhrani.md neodpovídá kódu – spusťte node nastroje/rozhrani.mjs a commitněte.');
   }
-  const uzivatel = p.ucet && p.ucet !== 'default' ? ['-u', p.ucet] : [];
+  const ucet = najdiUcet(prostredi, slozka), uzivatel = ucet.args;
+  if (!uzivatel) konec('clasp není přihlášený jako ' + UCTY[prostredi][0] + (ucet.prihlaseni.length ? ' (přihlášeno: ' + ucet.prihlaseni.join(', ') + ')' : ' (přihlášení chybí nebo vypršelo)') + '. Spusťte v apps-script/ ' + (prostredi === 'ostry' ? 'clasp login -u spojka' : 'clasp login') + ' a v prohlížeči zvolte ' + UCTY[prostredi][0] + '.');
   const clasp = args => { try { execFileSync('clasp', [...uzivatel, '-P', projekt, ...args], { cwd: slozka, stdio: 'inherit' }); }
     catch (e) { konec('clasp ' + args[0] + ' selhal (výpis výše). Při „invalid_rapt“ / „invalid_grant“ vypršelo přihlášení: spusťte v apps-script/ ' + (p.ucet && p.ucet !== 'default' ? 'clasp login -u ' + p.ucet : 'clasp login') + ' a nasazení zopakujte.'); } };
-  info('Apps Script ' + prostredi.toUpperCase() + ' (účet clasp: ' + (p.ucet || 'default') + ')');
+  info('Apps Script ' + prostredi.toUpperCase() + ' (účet ' + ucet.email + ')');
   clasp(['push', '-f']);
   if (prvni) {
     const out = execFileSync('clasp', [...uzivatel, '-P', projekt, '--json', 'create-deployment', '-d', verze().slice(0, 90)], { cwd: slozka, encoding: 'utf8' });
