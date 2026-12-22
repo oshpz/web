@@ -61,19 +61,21 @@ function sablona_(nadpis, uvod, polozky, tlacitko, pata) {
     '</table></td></tr></table></body></html>';
 }
 
-/** Odeslání. html volitelné – bez něj se text zabalí do šablony. */
+/** Ostrý provoz při souběhu se starým webem (Nastavení POSTA_ZADRZET = ANO): sborům zatím nic, jen přihlašovací kódy. */
+function postaZadrzena_() { return nastaveniWeb_('REZIM') === 'OSTRY' && ano_(nastaveniWeb_('POSTA_ZADRZET')); }
+
 /** Odeslání. html volitelné – bez něj se text zabalí do šablony.
  *  primo = i v režimu TEST rovnou adresátovi (jen přihlašovací kód a upozornění na přihlášení – testeři se přihlásí sami;
  *  vypíná se v Nastavení TEST_KODY_PRIMO = NE). Ostatní pošta jde v režimu TEST jen na TEST_EMAIL. */
 function posta_(komu, predmet, text, html, primo, extra) {
-  const test = nastaveniWeb_('REZIM') !== 'OSTRY';
+  const zadrzet = postaZadrzena_(), test = zadrzet || nastaveniWeb_('REZIM') !== 'OSTRY'; // souběh v ostrém = pošta jako v TESTu, jen s jiným označením
   const vzdy = primo === 'vzdy'; // skutečná pošta i v TESTu (hlasování VV, Nastavení VV_POSTA_PRIMO)
   const naprimo = test && primo && (vzdy || String(nastaveniWeb_('TEST_KODY_PRIMO') || 'ANO').trim().toUpperCase() !== 'NE');
   const adresat = test && !naprimo ? nastaveniWeb_('TEST_EMAIL') : komu;
   if (!adresat) return;
   const body = html || sablona_(predmet, text, [], null, 'Automatická zpráva. Odpověď přijde na spravci@' + (nastaveniWeb_('DOMENA') || 'oshpz.cz') + '.');
   mer_('zbytek');
-  MailApp.sendEmail(Object.assign({ to: adresat, subject: (vzdy ? '' : naprimo ? '[TEST] ' : test ? '[TEST → ' + komu + '] ' : '') + predmet, body: text, htmlBody: body,
+  MailApp.sendEmail(Object.assign({ to: adresat, subject: (vzdy ? '' : naprimo ? (zadrzet ? '' : '[TEST] ') : test ? '[' + (zadrzet ? 'SOUBĚH' : 'TEST') + ' → ' + komu + '] ' : '') + predmet, body: text, htmlBody: body,
     name: SPOJKA_ODESILATEL, replyTo: 'spravci@' + (nastaveniWeb_('DOMENA') || 'oshpz.cz') }, extra || {}));
   mer_('e-mail');
 }
@@ -148,7 +150,7 @@ function poslatPripominky() {
       if (!z || !komu) return;
       const den = new Date(z); den.setHours(0, 0, 0, 0);
       const zbyva = Math.round((den - dnes) / 864e5);
-      const dny = String(r[col('Připomenout (dny předem)')] || vychozi).split(/[,;\s]+/).map(Number).filter(x => x >= 0);
+      const dny = String(r[col('Připomenout (dny předem)')] || vychozi).split(/[.,;\s]+/).map(Number).filter(x => x >= 0);
       const uz = String(r[col('Připomenuto')] || '').split(',').filter(Boolean);
       // pošle nejbližší propásnutou připomínku (např. když skript den neběžel), ale každou jen jednou
       const d = dny.filter(x => x >= zbyva && uz.indexOf(String(x)) < 0).sort((a, b) => a - b)[0];

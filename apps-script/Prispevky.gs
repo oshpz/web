@@ -632,6 +632,7 @@ function prZEmailu_(m, adresa) {
 
 /** Jeden zveřejněný příspěvek se dvěma fotkami (zmenší server) a jeden ke schválení. Podruhé nic nepřidá. */
 function vlozitTestyPrispevku() {
+  jenVTestu_();
   const ss = SpreadsheetApp.getActive(), ja = Session.getActiveUser().getEmail(), ted = new Date();
   const t = prNacist_(), col = k => t.h.indexOf(k), ids = t.v.map(r => String(r[col('ID')]));
   const web = nastaveniWeb_('WEB_URL'); if (!web) throw new Error('V Nastavení chybí WEB_URL.');

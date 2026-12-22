@@ -3,9 +3,12 @@
 #
 #   ./nasadit.sh test                         web + aplikace na test.oshpz.cz (tento repozitář, větev main)
 #   ./nasadit.sh ostry [--cname novy.oshpz.cz] [--cil ../web-ostry]
-#                                             sestavení do repozitáře oshpz/web-ostry (výchozí doména oshpz.cz)
+#                                             sestavení do repozitáře oshpz/web-ostry (doména podle webUrl v prostredi/ostry.config.js)
 #   ./nasadit.sh ostry --nanecisto [složka]   jen sestaví do složky a zkontroluje, nic necommituje
 #   ./nasadit.sh server test|ostry            Apps Script: clasp push + nové nasazení verze (URL se nemění)
+#   ./nasadit.sh spustit [--domena novy.oshpz.cz|oshpz.cz]
+#                                             ostrý provoz: co je hotové a co chybí (nic nemění)
+#   ./nasadit.sh spustit --provest […]        … a rovnou udělá vše, co jde z počítače (docs/spusteni-ostre.md)
 #
 # Odmítne nasadit, když jsou v repozitáři necommitnuté změny nebo když konfigurace obsahuje DOPLNIT.
 set -euo pipefail

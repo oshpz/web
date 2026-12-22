@@ -377,6 +377,7 @@ function prsProZadatele_(v) {
 
 /** Test: dva přestupy (v okrese a z jiného okresu) mezi prvními sbory listu Sbory. */
 function vlozitTestyPrestupu() {
+  jenVTestu_();
   const sb = radkyRychle_('Sbory').filter(r => r['Sbor'] && r['Skupina'] && String(r['Aktivní']).trim().toUpperCase() !== 'NE').slice(0, 2);
   if (sb.length < 2) throw new Error('V listu Sbory jsou méně než 2 sbory se skupinou.');
   const a = prsZalozit_({ jmeno: 'TEST Jan', prijmeni: 'Přestupový', narozeni: '1990-05-01', evCislo: '123456', email: Session.getActiveUser().getEmail(), zSbor: String(sb[0]['Sbor']), doSbor: String(sb[1]['Sbor']), duvod: 'stěhování' }, 'test', 'test', '');

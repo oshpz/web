@@ -551,6 +551,7 @@ function vlozitTestyVV() {
  * podklad = odkaz na stránku. Navrhovatel = Správce michal.kalian@oshpz.cz, zapisovatel = stálý zapisovatel VV (jinak první člen VV). Spustit z editoru; podruhé nic nezaloží (hlídá název).
  */
 function vlozitHlasovaniPodkladyVV() {
+  jenVTestu_();
   const NAZEV = 'Spojka a nový web OSH – rozhodnutí per rollam', EMAIL = 'michal.kalian@oshpz.cz';
   const cl = vvClenove_(), zap = cl.find(c => c.staly) || cl[0];
   if (!zap) throw new Error('V listu Uživatelé není žádný člen VV (sloupec VV = ANO / zapisovatel).');

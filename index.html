@@ -2988,7 +2988,7 @@ class Component extends DCLogic {
       /* odběr kalendáře: data/kalendar.ics zapisuje server spolu s data/web.json (jen veřejné akce a termíny) */
       kalSoubor: 'data/kalendar.ics', kalWebcal: kalAdr.replace(/^https?:/, 'webcal:'), kalGoogle: 'https://calendar.google.com/calendar/r?cid=' + encodeURIComponent(kalAdr.replace(/^https?:/, 'webcal:')),
       vypadek: !!this.state.vypadek, vypadekText: this.OSTRY ? 'Aktuální údaje se teď nepodařilo načíst ze serveru. Zkuste stránku za chvíli obnovit.' : 'Server neodpovídá – zobrazuji vestavěnou ukázku (jen testovací verze).',
-      newsZpravy: news.filter(n => n.type !== 'u'),
+      newsZpravy: this.OSTRY ? [] : news.filter(n => n.type !== 'u'),
       newsUredni: pubDocs.length ? pubDocs : (this.OSTRY ? [] : news.filter(n => n.type === 'u')), /* vestavěné odkazy na starý web jen bez živých dokumentů */
       organDocs, organNoDocs: organDocs.length === 0,
       /* Historie a medailonky AZH = zveřejněné příspěvky se štítkem; vestavěné odkazy na starý web jen v TESTu, dokud žádné nejsou */

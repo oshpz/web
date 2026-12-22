@@ -35,6 +35,7 @@ function kontrolaProstredi() {
   // 2) Nastavení a Vlastnosti skriptu
   PST_POVINNE.forEach(k => { if (N(k)) ok('Nastavení', k, k.indexOf('ID') >= 0 || k.indexOf('DISK') >= 0 ? 'vyplněno' : N(k)); else chybi('Nastavení', k, 'prázdné'); });
   PST_DOPORUCENE.forEach(k => { if (N(k)) ok('Nastavení', k, N(k)); else pozor('Nastavení', k, 'prázdné – funkce je vypnutá'); });
+  ['PRIPOMINKY_DNY', 'SKOLENI_UPOZORNIT_DNY'].forEach(k => { if (/^\d+\.\d+$/.test(N(k))) chybi('Nastavení', k, 'uloženo jako číslo ' + N(k) + ' místo seznamu dnů – spusťte Založit / doplnit strukturu'); });
   if (N('TABULKA_ID') && N('TABULKA_ID') !== ss.getId()) chybi('Nastavení', 'TABULKA_ID', 'neukazuje na tuto tabulku');
   if (pp.getProperty('TABULKA_ID') !== ss.getId()) chybi('Vlastnosti skriptu', 'TABULKA_ID', 'spusťte Založit / doplnit strukturu');
   else ok('Vlastnosti skriptu', 'TABULKA_ID', 'tato tabulka');
@@ -112,6 +113,7 @@ function kontrolaProstredi() {
     return 'alias účtu ' + ucet;
   });
   zkus('Pošta', 'Denní kvóta e-mailů', () => MailApp.getRemainingDailyQuota() + ' zbývá dnes');
+  if (postaZadrzena_()) pozor('Pošta', 'POSTA_ZADRZET', 'souběh: oznámení a připomínky jdou místo sborů na ' + (N('TEST_EMAIL') || '(TEST_EMAIL prázdné)') + ' – po přepnutí domény spusťte „Ostrý provoz: 3. přepnout“');
   if (!ostry) pozor('Pošta', 'Režim TEST', 'e-maily jdou jen na ' + (N('TEST_EMAIL') || '(TEST_EMAIL prázdné)') + (N('TEST_KODY_PRIMO') !== 'NE' ? ', přihlašovací kódy rovnou uživatelům' : ''));
 
   // 5) časovače

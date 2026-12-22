@@ -1,5 +1,5 @@
 /* Prostředí OSTRÝ PROVOZ (oshpz.cz). Z tohoto souboru vytvoří nasadit.sh ostry soubor config.js v repozitáři oshpz/web-ostry.
-   Dokud tu je DOPLNIT, nasadit.sh ostry odmítne nasadit. Postup a odkud vzít hodnoty: docs/spusteni-ostre.md.
+   Hodnoty doplňuje ./nasadit.sh spustit --provest; dokud některá chybí, ostrý web nejde nasadit. Postup: docs/spusteni-ostre.md.
    Hodnoty jsou veřejné – tajné klíče (TURNSTILE_SECRET, GITHUB_TOKEN) patří do Vlastností skriptu, nikdy sem. */
 window.OSH_CONFIG = Object.freeze({
   prostredi: 'OSTRY',

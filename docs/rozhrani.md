@@ -448,6 +448,7 @@ Listy Evidence majetku jsou v samostatných tabulkách staré aplikace (sloupec 
 | `OKRES_UCET` | Prihlasky.gs |
 | `OZ_HLAVICKA` | Skoleni.gs |
 | `POJMENOVANI` | OSH-data-struktura.gs |
+| `POSTA_ZADRZET` | Posta.gs |
 | `PRESTUPY_VYMAZ_DNY` | OSH-data-struktura.gs |
 | `PRIHLASKY_DOPLNIT_DNY` | OSH-data-struktura.gs |
 | `PRIHLASKY_SLOZKA_ID` | Prihlasky.gs |
@@ -491,6 +492,7 @@ Listy Evidence majetku jsou v samostatných tabulkách staré aplikace (sloupec 
 | `GH_WEB_OTISK` | API.gs |
 | `GITHUB_TOKEN` | API.gs, Prostredi.gs |
 | `KONTAKTY_FORM_ID` | Kontakty.gs |
+| `OSP_PREPNUTO` | SpusteniOstre.gs |
 | `PRESTUPY_KLIC` | Prestupy.gs |
 | `PRIHLASKY_SLOZKA_ID` | Prihlasky.gs |
 | `PROSTREDI` | OSH-data-struktura.gs, Prostredi.gs |

@@ -830,6 +830,7 @@ function doplnitRegistracniCisla() {
  *  platbu před skenem, vznik a zánik odvodu, dluh sboru, přijetí odvodu a že rodné číslo není v tabulce.
  *  E-maily neposílá. Na konci zkušební řádky smaže a složky dá do koše. Výsledek: protokol + hláška (OK / CHYBA u kroků). */
 function testPrihlaskyOdvod() {
+  jenVTestu_();
   const vys = [], ok = (nazev, podminka, detail) => { vys.push((podminka ? 'OK     ' : 'CHYBA  ') + nazev + (detail ? ' – ' + detail : '')); return podminka; };
   const o = { email: Session.getActiveUser().getEmail() || 'test', role: { 'Správce': true }, sbory: [] };
   const sbor = radkyRychle_('Sbory').map(r => prhSbor_(r['Sbor'])).find(x => x && x.nastaveni.regCislo);
@@ -945,6 +946,7 @@ function testPrihlaskyOdvod() {
 /** Tři testovací přihlášky (dospělý, mladý hasič, přestup) se smyšlenými platnými rodnými čísly. PDF = nevyplněná šablona z webu
  *  (vyplněné PDF tvoří až prohlížeč – vyzkoušejte formulář). Jména začínají TEST, takže je smaže Úklid testů. */
 function vlozitTestyPrihlasek() {
+  jenVTestu_();
   const web = nastaveniWeb_('WEB_URL'); if (!web) throw new Error('V Nastavení chybí WEB_URL.');
   const sablona = k => Utilities.base64Encode(UrlFetchApp.fetch(web + '/assets/sablony/' + (k ? 'prihlaska-clena-mlady-hasic.pdf' : 'prihlaska-clena-hasic.pdf')).getContent());
   const s = prhSbor_('kamenny-ujezdec') || prhSbor_(radkyRychle_('Sbory')[0]['Sbor']);

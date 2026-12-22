@@ -134,7 +134,7 @@ function skPlatnost_(k, dnes, dny) {
 }
 function skUpozornitDny_() {
   const t = String(nastaveniWeb_('SKOLENI_UPOZORNIT_DNY') || '90,30');
-  return t.split(/[,; ]+/).map(Number).filter(n => n > 0 && n < 1000).sort((a, b) => b - a);
+  return t.split(/[.,; ]+/).map(Number).filter(n => n > 0 && n < 1000).sort((a, b) => b - a);
 }
 function skKvalJson_(r, druhy, dnes, dny) {
   const kod = String(r['Kód'] || ''), dr = druhy.find(d => d.kod === kod);

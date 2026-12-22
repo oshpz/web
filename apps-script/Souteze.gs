@@ -1727,6 +1727,7 @@ function soutezeVerejne_() {
  * Úklid: menu OSH data → Úklid testů (název obsahuje TEST).
  */
 function vlozitTestySoutezi() {
+  jenVTestu_();
   const o = { email: Session.getActiveUser().getEmail() || 'test', role: { 'Správce': true } };
   const zitra = new Date(Date.now() + 864e5), den = soDen_(zitra);
   const sbory = radkyRychle_('Sbory').filter(r => r['Sbor'] && String(r['Aktivní']).toUpperCase() !== 'NE').slice(0, 6);

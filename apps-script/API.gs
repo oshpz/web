@@ -179,7 +179,7 @@ function cistVerejne_(co, p) {
     rows = radky_(def.list)
       .filter(r => r['Stav'] === 'zveřejněno' && smiVidet_(null, r)) // veřejnost: jen „veřejnost“ a prázdné (Portal.gs)
       .map(r => def.pole.reduce((o, k) => (o[k] = r[k] instanceof Date ? r[k].toISOString() : r[k], o), {}));
-    cache.put(klic, JSON.stringify(rows), 300); // 5 minut – web je rychlý, tabulka se nezatěžuje
+    try { cache.put(klic, JSON.stringify(rows), 300); } catch (e) { console.warn('Mezipaměť ' + klic + ': ' + e.message); } // nad 100 kB se neuloží, jen se příště přečte znovu; 5 minut – web je rychlý, tabulka se nezatěžuje
   }
   if (p.organ) rows = rows.filter(r => r['Orgán'] === p.organ);
   if (p.rok) rows = rows.filter(r => String(r['Rok'] || String(r['Datum'] || r['Od'] || '').slice(0, 4)) === String(p.rok));
@@ -261,6 +261,7 @@ function pripravitApi() {
 
 /** Vloží 1 akci, 1 termín a 1 dokument se stavem „zveřejněno“ (pro test). Spustit jen jednou. */
 function vlozitUkazkovaData() {
+  if (!/TEST/i.test(SpreadsheetApp.getActive().getName())) throw new Error('Testovací data jdou vložit jen do testovací tabulky.');
   const ss = SpreadsheetApp.getActive(), ted = new Date(), ja = Session.getActiveUser().getEmail();
   const pridat = (list, hodnoty) => {
     const sh = ss.getSheetByName(list), h = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0];

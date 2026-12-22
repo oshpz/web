@@ -269,6 +269,7 @@ const NASTAVENI = [
   ['TEST_KODY_PRIMO', 'ANO', 'ANO = v režimu TEST chodí přihlašovací kód (a upozornění na přihlášení) rovnou uživateli, ostatní pošta jen na TEST_EMAIL. NE = i kódy na TEST_EMAIL.'],
   ['VV_POSTA_PRIMO', 'NE', 'ANO = e-maily hlasování VV (otevření, potvrzení hlasu, připomínka, výsledek) chodí členům VV i v režimu TEST, bez [TEST] v předmětu. Pro skutečné hlasování VV na testovacím prostředí.', 'ANO'],
   ['SKOLENI_POSTA_PRIMO', 'NE', 'ANO = e-maily s výsledkem školení (absolvoval / neuspěl / nepřišel) chodí účastníkům na jejich e-mail i v režimu TEST, bez [TEST] v předmětu. Pro skutečné školení na testovacím prostředí.', 'ANO'],
+  ['POSTA_ZADRZET', 'NE', 'Jen ostrý provoz: ANO = souběh se starým webem – oznámení, připomínky a upozornění jdou místo sborů na TEST_EMAIL (přihlašovací kódy chodí uživatelům dál). Na NE ho přepne menu Ostrý provoz: 3. přepnout.', 'ANO'],
   ['DOMENA', 'oshpz.cz', ''],
   ['ODESILATEL', 'spojka@oshpz.cz', 'Adresa, ze které odchází pošta.'],
   ['DISK_ID', '', 'Sdílený disk nebo složka na něm, ve které leží složka orgánů (SLOZKA_ORGANY). Bez DISK_DATA_ID sem jdou i žádosti a zálohy (test). ID testovacího prostředí jsou v docs/nastaveni-test.md.'],
@@ -334,7 +335,7 @@ function prostrediTabulky_(ss) {
 
 function onOpen() {
   try {
-    SpreadsheetApp.getUi().createMenu('OSH data').addItem('Založit / doplnit strukturu', 'zalozitStrukturu')
+    const menu = SpreadsheetApp.getUi().createMenu('OSH data').addItem('Založit / doplnit strukturu', 'zalozitStrukturu')
       .addSeparator()
       .addItem('Dokumenty: zkontrolovat Disk teď', 'kontrolaDokumentuTed')
       .addItem('Dokumenty: zveřejnit označené', 'zverejnitVybrane')
@@ -348,20 +349,13 @@ function onOpen() {
       .addItem('E-maily: poslat oznámení teď', 'poslatOznameniTed')
       .addItem('E-maily: poslat připomínky teď', 'poslatPripominkyTed')
       .addItem('E-maily: zkušební e-mail (vzhled, patička Spojka)', 'zkusebniEmail')
-      .addItem('VV: vložit testovací jednání (per rollam a zasedání)', 'vlozitTestyVV')
       .addSeparator()
       .addItem('Zálohovat teď', 'zalohovatTed')
       .addItem('Záznam změn: archivovat starší než 24 měsíců', 'archivovatZaznamTed')
       .addItem('Lhůty výmazu: co by se smazalo (nanečisto)', 'lhutyNanecisto')
       .addSeparator()
       .addItem('Přihlášky: doplnit registrační čísla sborů', 'doplnitRegistracniCisla')
-      .addItem('Přihlášky: automatický test postupu a odvodů', 'testPrihlaskyOdvod')
-      .addItem('Přestupy: vložit testovací přestupy (odkazy žadatelů v protokolu)', 'vlozitTestyPrestupu')
-      .addItem('Soutěže: vložit testovací ligu (3 kola se zveřejněnými výsledky)', 'vlozitTestovaciLigu')
-      .addItem('Soutěže: vložit testovací soutěže – požární útok a uzlová štafeta (odkazy v protokolu)', 'vlozitTestySoutezi')
       .addItem('Soutěže: test výpočtu pořadí', 'testPoradiSoutezi')
-      .addItem('Lidé sborů: vložit testovací lidi (3 sbory)', 'vlozitTestyClenu')
-      .addItem('Školení: vložit testovací školení, účastníky a test (vč. členů a otázek)', 'vlozitTestySkoleni')
       .addItem('Školení: vložit návrh otázek testu (VM III. – cvičná a ostrá sada)', 'vlozitNavrhOtazekTestu')
       .addItem('Školení: nahradit ostrou sadu testu VM III. a II. e-learningem 2026', 'nahraditSaduTestuElearning')
       .addItem('Školení: import přihlášek z formuláře (kurz vedoucích mládeže)', 'skoleniImportFormulare')
@@ -370,7 +364,21 @@ function onOpen() {
       .addItem('Úklid testů: smazat zaškrtnuté', 'uklidTestuProvest')
       .addSeparator()
       .addItem('Kontrola prostředí (co chybí ke spuštění)', 'kontrolaProstredi')
-      .addItem('Kontrola rolí (kdo má jakou roli, pravidlo dvou lidí)', 'kontrolaRoli').addToUi();
+      .addItem('Kontrola rolí (kdo má jakou roli, pravidlo dvou lidí)', 'kontrolaRoli');
+    const jeTest = /TEST/i.test(SpreadsheetApp.getActive().getName());
+    if (jeTest) menu.addSeparator() // vkládání testovacích dat – v ostré tabulce by psalo skutečným sborům
+      .addItem('VV: vložit testovací jednání (per rollam a zasedání)', 'vlozitTestyVV')
+      .addItem('Přihlášky: automatický test postupu a odvodů', 'testPrihlaskyOdvod')
+      .addItem('Přestupy: vložit testovací přestupy (odkazy žadatelů v protokolu)', 'vlozitTestyPrestupu')
+      .addItem('Soutěže: vložit testovací ligu (3 kola se zveřejněnými výsledky)', 'vlozitTestovaciLigu')
+      .addItem('Soutěže: vložit testovací soutěže – požární útok a uzlová štafeta (odkazy v protokolu)', 'vlozitTestySoutezi')
+      .addItem('Lidé sborů: vložit testovací lidi (3 sbory)', 'vlozitTestyClenu')
+      .addItem('Školení: vložit testovací školení, účastníky a test (vč. členů a otázek)', 'vlozitTestySkoleni');
+    else menu.addSeparator() // jen ostrá tabulka (SpusteniOstre.gs)
+      .addItem('Ostrý provoz: 1. připravit (nastavení a náhled převodu z testu)', 'ostryPripravit')
+      .addItem('Ostrý provoz: 2. převzít zaškrtnuté a spustit časovače', 'ostryPrevzit')
+      .addItem('Ostrý provoz: 3. přepnout na oshpz.cz (až po změně DNS)', 'ostryPrepnout');
+    menu.addToUi();
   } catch (e) {}
 }
 
@@ -444,7 +452,16 @@ function zalozitStrukturu() {
   NASTAVENI.forEach(r => {
     if (klice.indexOf(r[0]) >= 0) return;
     const hodnota = r[0] === 'TABULKA_ID' ? ss.getId() : prostredi === 'OSTRY' && r.length > 3 ? r[3] : r[1];
-    nast.appendRow([r[0], hodnota, r[2] || '']); hlaseni.push('+ nastavení ' + r[0] + (prostredi === 'OSTRY' && hodnota === '' ? ' (doplnit)' : ''));
+    nast.appendRow([r[0], '', r[2] || '']);
+    nast.getRange(nast.getLastRow(), 2).setNumberFormat('@').setValue(String(hodnota)); // appendRow by „14,3“ uložil jako číslo 14,3
+    hlaseni.push('+ nastavení ' + r[0] + (prostredi === 'OSTRY' && hodnota === '' ? ' (doplnit)' : ''));
+  });
+  // oprava dřív založených seznamů, které Tabulky převedly na číslo („14,3“ → 14.3, „90,30“ → 90.3): připomínky by chodily ve špatný den
+  nast.getRange(2, 1, Math.max(nast.getLastRow() - 1, 1), 2).getValues().forEach((r, i) => {
+    const vych = NASTAVENI.find(x => x[0] === r[0]);
+    if (typeof r[1] === 'number' && vych && /^\d+,\d+$/.test(vych[1]) && r[1] === Number(vych[1].replace(',', '.'))) {
+      nast.getRange(i + 2, 2).setNumberFormat('@').setValue(vych[1]); hlaseni.push('oprava: nastavení ' + r[0] + ' = ' + vych[1]);
+    }
   });
   // prázdné TABULKA_ID (nové klíče) = tato tabulka; Vlastnost skriptu TABULKA_ID čte web (dataSs_)
   const iTab = nast.getRange(2, 1, Math.max(nast.getLastRow() - 1, 1), 2).getValues().findIndex(r => r[0] === 'TABULKA_ID' && !r[1]);

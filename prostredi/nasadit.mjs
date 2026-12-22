@@ -58,12 +58,16 @@ function upravCsp(html, cfg) {
   });
 }
 
-/** noindex jen v TESTu (vloží za viewport, jinak za charset); v ostrém provozu ho odstraní. */
-function upravRobots(html, prostredi) {
+/** Souběh na novy.oshpz.cz: ostrý provoz, ale vyhledávače ho do přepnutí na oshpz.cz indexovat nemají (vedle starého webu by byl dvakrát). */
+const soubeh = cfg => cfg.prostredi === 'OSTRY' && cfg.webUrl !== 'https://oshpz.cz';
+const ROBOTS_SOUBEH = '<meta name="robots" content="noindex, nofollow"><!-- vkládá nasadit.sh do přepnutí na oshpz.cz -->';
+
+/** noindex v TESTu a při souběhu (vloží za viewport, jinak za charset); na oshpz.cz ho odstraní. */
+function upravRobots(html, prostredi, cfg) {
   let h = html.replace(/^[ \t]*<meta name="robots"[^>]*>(?:<!--.*?-->)?[ \t]*\r?\n/gm, '');
-  if (prostredi === 'test') {
+  if (prostredi === 'test' || soubeh(cfg)) {
     const m = /^<meta name="viewport"[^>]*>\r?\n/m.exec(h) || /^<meta charset[^>]*>\r?\n/m.exec(h);
-    if (m) h = h.slice(0, m.index + m[0].length) + ROBOTS + '\n' + h.slice(m.index + m[0].length);
+    if (m) h = h.slice(0, m.index + m[0].length) + (prostredi === 'test' ? ROBOTS : ROBOTS_SOUBEH) + '\n' + h.slice(m.index + m[0].length);
   }
   return h;
 }
@@ -74,7 +78,7 @@ function upravNahled(html, cfg) {
     .replace(/(<meta property="og:url" content=")(?:https:\/\/[^/"]+)?\/(")/, (m, a, b) => a + cfg.webUrl + '/' + b);
 }
 
-const upravHtml = (html, prostredi, cfg) => upravNahled(upravCsp(upravRobots(html, prostredi), cfg), cfg);
+const upravHtml = (html, prostredi, cfg) => upravNahled(upravCsp(upravRobots(html, prostredi, cfg), cfg), cfg);
 
 /* ---------- vyhledávače (jen ostrý web) ---------- */
 
@@ -124,14 +128,14 @@ function sestavit(prostredi, k, cname) {
 }
 
 /** Kontrola hotového sestavení – v ostrém nesmí být noindex, testovací proužek, interní dokumenty ani testovací adresy. */
-function zkontrolovat(mapa, prostredi) {
+function zkontrolovat(mapa, prostredi, cfgOstry) {
   const vady = [], textove = [...mapa.keys()].filter(f => /\.(html|js|json|css|txt|md)$|^CNAME$/.test(f));
   const obsahuje = re => textove.filter(f => re.test(mapa.get(f).toString('utf8')));
   if (prostredi === 'ostry') {
     const test = nactiKonfig('test').cfg;
     const id = (test.apiUrl.match(/\/s\/([\w-]+)\//) || [])[1];
     const pravidla = [
-      ['noindex (zákaz indexace)', /noindex/i],
+      ...(soubeh(cfgOstry) ? [] : [['noindex (zákaz indexace)', /noindex/i]]),
       ['testovací proužek', /osh-test-pruh|Testovací verze –/],
       ['adresa test.oshpz.cz', /test\.oshpz\.cz/],
       ['adresa testovacího serveru', new RegExp(id.replace(/[-]/g, '\\-'))],
@@ -142,6 +146,11 @@ function zkontrolovat(mapa, prostredi) {
     const interni = [...mapa.keys()].filter(f => VYLOUCIT.some(r => r.test(f)) && !['CNAME', 'README.md', 'config.js'].includes(f));
     (interni.length ? vady : []).push('interní soubory: ' + interni.join(', '));
     info((interni.length ? '  CHYBA  ' : '  OK     ') + 'bez interních souborů (docs/, nastroje/, apps-script/, skupiny-script/, prostredi/, *.md)');
+    if (soubeh(cfgOstry)) {
+      const bez = [...mapa.keys()].filter(f => f.endsWith('.html') && !/noindex/.test(mapa.get(f).toString('utf8')));
+      info((bez.length ? '  CHYBA  ' : '  OK     ') + 'souběh – noindex na všech stránkách' + (bez.length ? ' – chybí: ' + bez.join(', ') : ''));
+      if (bez.length) vady.push('chybí noindex při souběhu');
+    }
     const cfg = mapa.get('config.js').toString('utf8');
     info((/prostredi: 'OSTRY'/.test(cfg) ? '  OK     ' : '  CHYBA  ') + 'config.js = OSTRY');
     if (!/prostredi: 'OSTRY'/.test(cfg)) vady.push('config.js není OSTRY');
@@ -176,6 +185,10 @@ function argumenty(a) {
     if (a[i] === '--nanecisto') { o.nanecisto = a[i + 1] && !a[i + 1].startsWith('--') ? a[++i] : true; }
     else if (a[i] === '--cname') o.cname = a[++i];
     else if (a[i] === '--cil') o.cil = a[++i];
+    else if (a[i] === '--domena') o.domena = a[++i];
+    else if (a[i] === '--provest') o.provest = true;
+    else if (a[i] === '--zalozit') o.zalozit = true;
+    else if (a[i].startsWith('--')) konec('Neznámý přepínač ' + a[i] + '.');
     else o._.push(a[i]);
   }
   return o;
@@ -212,13 +225,15 @@ function webTest(o) {
 }
 
 function webOstry(o) {
-  const k = nactiKonfig('ostry'), cname = o.cname || 'oshpz.cz';
+  const k = nactiKonfig('ostry'), cname = o.cname || k.cfg.webUrl.replace('https://', '');
   if (!/^[a-z0-9.-]+\.[a-z]{2,}$/.test(cname)) konec('--cname musí být doména, např. novy.oshpz.cz.');
+  // jiná doména než v konfiguraci = odkazy, QR kódy a tlačítko Spojka by vedly jinam, nebo by se přepsala doména běžícího webu
+  if ('https://' + cname !== k.cfg.webUrl) konec('--cname ' + cname + ' nesouhlasí s webUrl ' + k.cfg.webUrl + ' v ' + k.soubor + '. Doménu mění ./nasadit.sh spustit --domena ' + cname + ' --provest.');
   if (k.doplnit && !o.nanecisto) konec(k.soubor + ' obsahuje DOPLNIT – doplňte ID ostrého prostředí (docs/spusteni-ostre.md).');
   if (k.doplnit) info('POZOR: ' + k.soubor + ' obsahuje DOPLNIT – nanečisto sestavuji i tak, nasadit to nepůjde.');
   const mapa = sestavit('ostry', k, cname);
   info('Kontrola sestavení OSTRY (doména ' + cname + '):');
-  const vady = zkontrolovat(mapa, 'ostry');
+  const vady = zkontrolovat(mapa, 'ostry', k.cfg);
   if (o.nanecisto) { nanecisto(mapa, 'ostry', o.nanecisto); process.exit(vady.filter(v => !/^DOPLNIT/.test(v)).length ? 1 : 0); }
   if (vady.length) konec(vady.join('; '));
   vyzadovatCisty(KOREN, 'repozitáři oshpz/web');
@@ -236,13 +251,14 @@ function webOstry(o) {
   info('\nNasazeno do ' + cil + ' → https://' + cname + ' (' + verze() + '). GitHub Pages zveřejní změnu do 1–2 minut.');
 }
 
-function server(prostredi) {
+function server(prostredi, zalozit) {
   if (prostredi !== 'test' && prostredi !== 'ostry') konec('Použití: ./nasadit.sh server test|ostry');
   const slozka = path.join(KOREN, 'apps-script'), projekt = path.join(slozka, '.clasp.' + prostredi + '.json');
   if (!fs.existsSync(projekt)) konec('Chybí apps-script/.clasp.' + prostredi + '.json' + (prostredi === 'ostry' ? ' – zkopírujte .clasp.ostry.json.example a doplňte ID (docs/spusteni-ostre.md).' : '.'));
-  const text = fs.readFileSync(projekt, 'utf8');
-  if (/DOPLNIT/.test(text)) konec('apps-script/.clasp.' + prostredi + '.json obsahuje DOPLNIT.');
-  const p = JSON.parse(text);
+  const text = fs.readFileSync(projekt, 'utf8'), p = JSON.parse(text);
+  // první nasazení (--zalozit, volá ho ./nasadit.sh spustit): ID nasazení ještě není, vznikne níž a zapíše se do souboru
+  const prvni = !!zalozit && /DOPLNIT/.test(p.deploymentId || 'DOPLNIT');
+  if (/DOPLNIT/.test(prvni ? p.scriptId : text)) konec('apps-script/.clasp.' + prostredi + '.json obsahuje DOPLNIT.');
   if (!p.scriptId || !p.deploymentId) konec('V .clasp.' + prostredi + '.json chybí scriptId nebo deploymentId.');
   vyzadovatCisty(KOREN, 'repozitáři');
   // stejně pojmenovaná funkce ve dvou souborech .gs se tiše přepíše (jeden jmenný prostor)
@@ -267,7 +283,13 @@ function server(prostredi) {
     catch (e) { konec('clasp ' + args[0] + ' selhal (výpis výše). Při „invalid_rapt“ / „invalid_grant“ vypršelo přihlášení: spusťte v apps-script/ ' + (p.ucet && p.ucet !== 'default' ? 'clasp login -u ' + p.ucet : 'clasp login') + ' a nasazení zopakujte.'); } };
   info('Apps Script ' + prostredi.toUpperCase() + ' (účet clasp: ' + (p.ucet || 'default') + ')');
   clasp(['push', '-f']);
-  clasp(['deploy', '-i', p.deploymentId, '-d', verze().slice(0, 90)]);
+  if (prvni) {
+    const out = execFileSync('clasp', [...uzivatel, '-P', projekt, '--json', 'create-deployment', '-d', verze().slice(0, 90)], { cwd: slozka, encoding: 'utf8' });
+    p.deploymentId = (/"deploymentId":\s*"([\w-]+)"/.exec(out) || [])[1];
+    if (!p.deploymentId) konec('clasp nevrátil ID nového nasazení: ' + out);
+    fs.writeFileSync(projekt, JSON.stringify(p, null, 2) + '\n');
+    info('Založeno nasazení ' + p.deploymentId + ' (zapsáno do ' + path.relative(KOREN, projekt) + ').');
+  } else clasp(['deploy', '-i', p.deploymentId, '-d', verze().slice(0, 90)]);
   const url = 'https://script.google.com/macros/s/' + p.deploymentId + '/exec?co=ping';
   return fetch(url).then(r => r.json()).then(j => {
     if (j.rezim !== prostredi.toUpperCase()) konec('Server odpovídá v režimu ' + j.rezim + ', čekal jsem ' + prostredi.toUpperCase() + ' – zkontrolujte Nastavení REZIM.');
@@ -278,5 +300,6 @@ function server(prostredi) {
 const o = argumenty(process.argv.slice(2)), [prikaz, druhy] = o._;
 if (prikaz === 'test') webTest(o);
 else if (prikaz === 'ostry') webOstry(o);
-else if (prikaz === 'server') await server(druhy);
+else if (prikaz === 'server') await server(druhy, o.zalozit);
+else if (prikaz === 'spustit') await (await import('./spustit.mjs')).spustit(o, KOREN).catch(e => konec(e.message));
 else { console.log(fs.readFileSync(path.join(KOREN, 'nasadit.sh'), 'utf8').split('\n').filter(r => r.startsWith('#') && !r.startsWith('#!')).map(r => r.slice(2)).join('\n')); process.exit(prikaz ? 1 : 0); }

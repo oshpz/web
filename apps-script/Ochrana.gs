@@ -14,6 +14,8 @@
 /* ---------- Turnstile ---------- */
 
 function ostryRezim_() { return nastaveniWeb_('REZIM') === 'OSTRY'; }
+/** Na začátek každé funkce, která vkládá testovací data – v ostrém provozu by psala skutečným sborům. */
+function jenVTestu_() { if (nastaveniWeb_('REZIM') !== 'TEST') throw new Error('Testovací data jdou vložit jen v režimu TEST.'); }
 /** Vynucovat Turnstile: v OSTRÉM režimu vždy, v TESTu také (revize 10/2026, S6) – vypnout jde jen v TESTu: TURNSTILE_PRISNE = NE. */
 function turnstilePrisne_() { return ostryRezim_() || String(nastaveniWeb_('TURNSTILE_PRISNE') || 'ANO').trim().toUpperCase() !== 'NE'; }
 
