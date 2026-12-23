@@ -28,10 +28,10 @@ Proč dva disky: člen sdíleného disku vidí všechno, co na něm je. Na VEŘE
    1. **OSH data → Ostrý provoz: 1. připravit** → povolit oprávnění (Pokročilé → Přejít na OSH data → Povolit). Skript se zeptá na `TURNSTILE_SECRET` a `GITHUB_TOKEN`, pokud chybí – uloží je jen do Vlastností skriptu.
    2. Projít list **Převod z testu**. Zaškrtnuté se převezme; u nezaškrtnutých je důvod. Hlavně řádky *Uživatelé* – kdo má mít v ostrém provozu přístup.
    3. **OSH data → Ostrý provoz: 2. převzít zaškrtnuté**. Na konci otevře list **Kontrola prostředí**.
-5. **Michal – Forpsi:** DNS oshpz.cz → přidat **CNAME**, název `novy`, hodnota `oshpz.github.io`.
+5. **Hotovo 23. 12. 2026.** **Michal – Forpsi:** DNS oshpz.cz → přidat **CNAME**, název `novy`, hodnota `oshpz.github.io`.
 6. **Michal – Cloudflare:** Turnstile → widget → **Hostname management** → přidat `oshpz.cz`, `www.oshpz.cz`, `novy.oshpz.cz`.
 7. **Michal – alias prispevky@:** admin.google.com → **Adresář → Uživatelé** → admin@ → *Alternativní e-mailové adresy* → odebrat `prispevky`, pak u **spojka@** přidat `prispevky`. V **testovací** tabulce v Nastavení vymazat `PRISPEVKY_EMAIL`.
-8. **(Claude)** `./nasadit.sh spustit --provest` znovu – nasadí web a zapne HTTPS.
+8. **Hotovo 23. 12. 2026.** **(Claude)** `./nasadit.sh spustit --provest` znovu – nasadí web a zapne HTTPS. Když GitHub certifikát nezačne vystavovat (`https_certificate` je prázdné, protože doména byla zadaná dřív než DNS), doménu v nastavení Pages odebrat a znovu zadat – certifikát pak byl do minuty.
 9. **Michal:** ostrá tabulka → **Kontrola prostředí**. Pak vyzkoušet https://novy.oshpz.cz: web bez proužku „Testovací verze“, přihlášení kódem, portál sboru, správa okresu, příspěvek na prispevky@.
 10. V Nastavení zkontrolovat částky `PRISPEVEK_*` a `ODVOD_*` (1. krok vypíše rozdíly proti testu) a v listu Uživatelé role podle usnesení VV (**Kontrola rolí**).
 
